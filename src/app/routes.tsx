@@ -22,7 +22,10 @@ import { EnvironmentGame } from "./components/games/EnvironmentGame";
 import { BankPortalGame } from "./components/games/BankPortalGame";
 import { KingsNotebookGame } from "./components/games/KingsNotebookGame";
 import { ArgoniaGame } from "./components/games/ArgoniaGame";
+import { ArgoniaArgumentGame } from "./components/games/ArgoniaArgumentGame";
+import { ArgoniaStudyGame } from "./components/games/ArgoniaStudyGame";
 import { ArgoniaCityGame } from "./components/games/ArgoniaCityGame";
+import { ArgoniaPrologueGame } from "./components/games/ArgoniaPrologueGame";
 import { ArgoniaWorkshopGame } from "./components/games/ArgoniaWorkshopGame";
 import { ArgoniaCodexLabGame } from "./components/games/ArgoniaCodexLabGame";
 import { DungeonCrawlGame } from "./components/games/DungeonCrawlGame";
@@ -259,6 +262,36 @@ export const router = createBrowserRouter([
       <ProtectedRoute>
         <CharacterRequiredRoute>
           <ArgoniaCityGame />
+        </CharacterRequiredRoute>
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/games/argonia/prologue",
+    element: (
+      <ProtectedRoute>
+        <CharacterRequiredRoute>
+          <ArgoniaPrologueGame />
+        </CharacterRequiredRoute>
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/games/argonia/argument",
+    element: (
+      <ProtectedRoute>
+        <CharacterRequiredRoute>
+          <ArgoniaArgumentGame />
+        </CharacterRequiredRoute>
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/games/argonia/study",
+    element: (
+      <ProtectedRoute>
+        <CharacterRequiredRoute>
+          <ArgoniaStudyGame />
         </CharacterRequiredRoute>
       </ProtectedRoute>
     )

@@ -213,7 +213,7 @@ export function HomePage() {
                   },
                   {
                     to: "/map",
-                    cta: "Go to Your Path",
+                    cta: "Go to the Journey Map",
                     title: "Track Progress",
                     text: "Monitor your growth as you complete modules and play games.",
                     Icon: Target,

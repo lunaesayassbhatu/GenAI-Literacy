@@ -19,7 +19,7 @@ const MODULE_TOPICS = [
   ["What is GenAI?", "Understanding the basics can help you to use GenAI more responsibly and efficiently"],
   ["Trust in GenAI", "Understand why GenAI can't be treated as a reliable source of truth or support"],
   ["How does GenAI 'learn'?", "Understand how AI outputs are shaped by training data and what that means for quality and transparency"],
-  ["GenAI and Bias", "Understand AI bias, unequal representation, and why trust in AI needs to be earned, not assumed"],
+  ["GenAI and Bias", "Understand what AI bias is, how it can happen, and what its impacts might be"],
   ["Getting AI to Do What You Want", "Learn how to communicate with AI effectively so it actually helps you"],
   ["GenAI and the Environment", "Understand the real environmental impact of GenAI and what it means to be an intentional user"],
 ];

@@ -1,361 +1,339 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "motion/react";
-import { Lock, CheckCircle2 } from "lucide-react";
+import { Lock, Check, ArrowRight } from "lucide-react";
 import { Header } from "./Header";
 import { PlayerAvatar } from "./PlayerAvatar";
+import { PathScene, PATH_NODES, PATH_W, PATH_H } from "./PathScene";
+import { PROGRESS_STRIP_HEIGHT } from "./ProgressStrip";
 import { useTheme } from "../utils/themeContext";
 import { getUserData } from "../utils/userData";
-import { getEquippedItemIds } from "../utils/itemsSystem";
 import { MODULES } from "../utils/modulesData";
 import { hasEverCompletedModule } from "../utils/moduleProgress";
 import { GAME_OPTIONS } from "./Games";
-import islandImg from "../assets/journey/island.png";
-import roadImg from "../assets/journey/road.png";
-import treeImg from "../assets/journey/tree.png";
+import { ArgoniaMountain, NODES as TALL_NODES } from "./games/ArgoniaGame";
+import { loadInvestigationProgress, WORKSHOP, LAB } from "../data/argoniaInvestigations";
+import { PROLOGUE } from "../data/argoniaPrologue";
+import { ARGUMENT } from "../data/argoniaArgument";
+import { STUDY } from "../data/argoniaStudy";
 
-// Natural aspect ratios (w/h) of the generated art — used to size each piece
-// without ever stretching/distorting it.
-const ISLAND_RATIO = 452 / 853;
-const ROAD_RATIO = 1124 / 790;
+// Journey Map: the modules and their matching games, in order, climbing the mountain of Argonia from the palace down to the great lake.
+// Each stop on the mountain is one module with its games and its Argonia story levels. Complete one to unlock the next.
+// On a screen at least 940px wide the mountain fills the page, with the selected stop's card floating over it; on a smaller screen it is a tall
+// picture with the card underneath.
 
-interface MapNode {
-  kind: "module" | "game";
+const ACCENT = "#8b5cf6";
+const GOLD = "#FFC627";
+/** Set to true to bring back the "finish the earlier stops first" locks. While it is false, every stop, module, game and story level is open. */
+const LOCK_STOPS = false;
+/** The height of the site header, so the wide picture can fill what is left of the screen. */
+const HEADER_PX = 68;
+/** On a wide screen the stop's card has a column of its own down the right-hand side, so it can never cover a stop. */
+const CARD_WIDTH = 360;
+const CARD_COLUMN = CARD_WIDTH + 40;
+/** Space kept clear on each side of the mountain's stops (and their labels), in pixels, so none of them touches the edge of the screen. */
+const SIDE_MARGIN = 150;
+
+interface Item {
+  kind: "module" | "game" | "story";
   id: string;
   name: string;
   icon: string;
-  color: string;
   path: string;
-  xpReward: number;
+  /** Story levels have no fixed XP of their own on this page. */
+  xp?: number;
   isComplete: () => boolean;
 }
 
-interface Level {
-  module: MapNode;
-  games: MapNode[];
+interface Stop {
+  module: Item;
+  number: number;
+  description: string;
+  items: Item[];
 }
 
-// Where each level's node cluster sits across the width of the path, cycling
-// through left / center / right so the trail winds rather than running straight.
-const WAVE_POSITIONS: Array<"flex-start" | "center" | "flex-end"> = ["flex-start", "center", "flex-end"];
-
-function moduleById(id: string): MapNode {
+function moduleItem(id: string): { item: Item; number: number; description: string } {
   const m = MODULES.find((mod) => mod.id === id)!;
   return {
-    kind: "module",
-    id: m.id,
-    name: m.name,
-    icon: m.icon,
-    color: m.iconColor,
-    path: `/module/${m.id}`,
-    xpReward: m.xpReward,
-    isComplete: () => hasEverCompletedModule(m.id),
+    number: m.number,
+    description: m.description,
+    item: { kind: "module", id: m.id, name: m.name, icon: m.icon, path: `/module/${m.id}`, xp: m.xpReward, isComplete: () => hasEverCompletedModule(m.id) },
   };
 }
 
-function gameById(id: string): MapNode {
+function gameItem(id: string): Item {
   const g = GAME_OPTIONS.find((game) => game.id === id)!;
   return {
     kind: "game",
     id: g.id,
     name: g.name,
     icon: "🎮",
-    color: g.color,
     path: g.path,
-    xpReward: g.xpReward,
+    xp: g.xpReward,
     isComplete: () => getUserData()?.badges.some((b) => b.id === g.badgeId) ?? false,
   };
 }
 
-// Each level pairs a module with the game(s) that reinforce its specific topic,
-// so the two show up together on the trail instead of in an arbitrary order.
-function buildLevels(): Level[] {
+function storyItem(id: string, name: string, path: string): Item {
+  return { kind: "story", id, name, icon: "📜", path, isComplete: () => loadInvestigationProgress().includes(id) };
+}
+
+// Each stop pairs a module with the game(s) that reinforce its topic, and with the Argonia story levels written for it.
+function buildStops(): Stop[] {
+  const stop = (moduleId: string, games: string[] = [], stories: Item[] = []): Stop => {
+    const { item, number, description } = moduleItem(moduleId);
+    return { module: item, number, description, items: [item, ...games.map(gameItem), ...stories] };
+  };
   return [
-    { module: moduleById("module-4"), games: [gameById("ethics")] }, // Module 0: GenAI literacy
-    { module: moduleById("module-1"), games: [] },
-    { module: moduleById("module-2"), games: [gameById("fact-or-myth")] }, // trust / misconceptions
-    { module: moduleById("module-3"), games: [gameById("black-box")] }, // training data / black box
-    { module: moduleById("module-5"), games: [gameById("bias")] }, // bias
-    { module: moduleById("module-6"), games: [gameById("build-a-prompt"), gameById("sandbox")] }, // prompting
-    { module: moduleById("module-7"), games: [gameById("environment")] }, // environment
+    stop("module-4", ["ethics"], [storyItem(PROLOGUE.id, PROLOGUE.title, "/games/argonia/prologue"), storyItem(ARGUMENT.id, ARGUMENT.title, "/games/argonia/argument")]), // Module 0: GenAI literacy
+    stop("module-1", [], [storyItem(STUDY.id, STUDY.title, "/games/argonia/study")]),
+    stop("module-2", ["fact-or-myth"], [storyItem(WORKSHOP.id, WORKSHOP.title, "/games/argonia/workshop")]), // trust / misconceptions
+    stop("module-3", ["black-box"], [storyItem(LAB.id, LAB.title, "/games/argonia/lab")]), // training data / black box
+    stop("module-5", ["bias"]), // bias
+    stop("module-6", ["build-a-prompt", "sandbox"]), // prompting
+    stop("module-7", ["environment"]), // environment
   ];
 }
 
-function flattenLevels(levels: Level[]): MapNode[] {
-  return levels.flatMap((lvl) => [lvl.module, ...lvl.games]);
+const KIND_LABEL = { module: "Module", game: "Game", story: "Story level" } as const;
+
+/** What the three kinds of stop on the mountain mean. */
+function Legend({ compact = false }: { compact?: boolean }) {
+  const dot = { width: 20, height: 20, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } as const;
+  return (
+    <ul className={`flex ${compact ? "flex-wrap gap-x-4 gap-y-1" : "flex-col gap-1.5"} text-xs`} style={{ color: "#F0E0E4" }} aria-label="What the stops mean">
+      <li className="flex items-center gap-2"><span style={{ ...dot, background: GOLD, color: "#1b1245" }}><Check size={13} strokeWidth={3} /></span> Finished</li>
+      <li className="flex items-center gap-2"><span style={{ ...dot, background: ACCENT, color: "#fff", fontSize: 11, fontWeight: 800 }}>1</span> Open: go ahead</li>
+      {LOCK_STOPS && <li className="flex items-center gap-2"><span style={{ ...dot, position: "relative", marginRight: 6, background: "rgba(80,70,100,0.9)", border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontSize: 11, fontWeight: 800 }}>2<span style={{ position: "absolute", top: -5, right: -6, width: 12, height: 12, borderRadius: 999, background: "#1b1245", border: "1px solid rgba(255,255,255,0.6)", display: "flex", alignItems: "center", justifyContent: "center" }}><Lock size={7} /></span></span> Locked: finish the earlier stops first</li>}
+    </ul>
+  );
 }
 
-function nodeKey(node: MapNode) {
-  return `${node.kind}-${node.id}`;
-}
-
-interface RoadSegment {
-  left: number;
-  top: number;
-  height: number;
-  flip: boolean;
-}
-
-// Sizes each level's island so it comfortably fits its module + games, while
-// always keeping island.png's own proportions intact (no stretching).
-function islandSizeFor(itemCount: number) {
-  const width = itemCount === 1 ? 220 : itemCount === 2 ? 290 : 360;
-  return { width, height: Math.round(width * ISLAND_RATIO) };
+/** True once the screen is wide enough for the full-page mountain. */
+function useWide() {
+  const query = "(min-width: 940px)";
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setWide(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return wide;
 }
 
 export function JourneyMap() {
   const { colors } = useTheme();
   const navigate = useNavigate();
-  const levels = buildLevels();
-  const flat = flattenLevels(levels);
+  const wide = useWide();
+  const stops = buildStops();
 
-  const trailRef = useRef<HTMLDivElement>(null);
-  const islandRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const [roadSegments, setRoadSegments] = useState<RoadSegment[]>([]);
+  // Modules and games decide what is locked (the story levels follow their stop); the path runs through them in order.
+  const flat = stops.flatMap((s) => s.items.filter((it) => it.kind !== "story"));
+  const flatDone = flat.map((it) => it.isComplete());
+  const firstIncomplete = flatDone.findIndex((d) => !d);
+  const lockedFlat = new Set(LOCK_STOPS ? flat.filter((_, i) => i > 0 && !flatDone[i - 1] && !flatDone[i]).map((it) => `${it.kind}-${it.id}`) : []);
+  const isLocked = (it: Item) => lockedFlat.has(`${it.kind}-${it.id}`);
 
-  useLayoutEffect(() => {
-    function measure() {
-      const trail = trailRef.current;
-      if (!trail) return;
-      const trailRect = trail.getBoundingClientRect();
+  const stopDone = stops.map((s) => s.items.filter((it) => it.kind !== "story").every((it) => it.isComplete()));
+  const stopLocked = stops.map((s) => isLocked(s.module));
+  // "You are here" is the stop holding the first thing still to do, or the last stop if everything is finished.
+  const hereItem = firstIncomplete === -1 ? flat[flat.length - 1] : flat[firstIncomplete];
+  const current = Math.max(0, stops.findIndex((s) => s.items.some((it) => it.kind === hereItem.kind && it.id === hereItem.id)));
+  const hasProgress = flatDone.some(Boolean);
 
-      const centers = islandRefs.current.map((el) => {
-        if (!el) return null;
-        const r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2 - trailRect.left, y: r.top + r.height / 2 - trailRect.top };
-      });
+  const [selected, setSelected] = useState(current);
+  const stop = stops[selected];
 
-      const next: RoadSegment[] = [];
-      for (let i = 0; i < centers.length - 1; i++) {
-        const a = centers[i];
-        const b = centers[i + 1];
-        if (!a || !b) continue;
-        // The road art keeps its own natural orientation (never rotated, so
-        // it can't twist into a weird hook) and is scaled to the full actual
-        // vertical gap between islands (never capped, so it always reaches
-        // both — no floating disconnected segments). It only runs one
-        // diagonal (bottom-left to top-right), so when the upper island
-        // actually sits to the LEFT of the lower one, mirror it horizontally
-        // to match — otherwise it visually leans the wrong way.
-        next.push({
-          left: (a.x + b.x) / 2,
-          top: (a.y + b.y) / 2,
-          height: Math.abs(b.y - a.y) * 1.05,
-          flip: a.x < b.x,
-        });
-      }
-      setRoadSegments(next);
-    }
-
-    measure();
-    const settleTimer = setTimeout(measure, 500);
-    window.addEventListener("resize", measure);
-    return () => {
-      clearTimeout(settleTimer);
-      window.removeEventListener("resize", measure);
-    };
-  }, [levels.length]);
-
-  const completedFlags = flat.map((node) => node.isComplete());
-  // "You are here" = the first incomplete node, or the last node if everything's done.
-  const currentIndex = completedFlags.findIndex((done) => !done);
-  const youAreHereIndex = currentIndex === -1 ? flat.length - 1 : currentIndex;
-  const hasAnyProgress = completedFlags.some(Boolean);
-  const youAreHereLabel = hasAnyProgress ? "You are here" : "Start here";
-
-  const flagsByKey = new Map(
-    flat.map((node, idx) => [
-      nodeKey(node),
-      {
-        isComplete: completedFlags[idx],
-        isLocked: idx > 0 && !completedFlags[idx - 1] && !completedFlags[idx],
-        isYouAreHere: idx === youAreHereIndex,
-      },
-    ])
-  );
-
-  function renderNode(node: MapNode, size: number) {
-    const flags = flagsByKey.get(nodeKey(node))!;
-    const roleColor = node.kind === "module" ? colors.accentTeal : colors.accentPink;
-
+  /** The stops and the "you are here" marker, placed over a picture that is `w` x `h` units, using the given trail coordinates. */
+  function markers(nodes: Array<{ x: number; y: number }>, w: number, h: number, big: boolean, labelLeft: (x: number) => boolean): ReactNode {
     return (
-      <div key={nodeKey(node)} className="relative flex flex-col items-center text-center" style={{ width: size + 24 }}>
-        {flags.isYouAreHere && (
-          <div className="absolute -top-16 left-1/2 -translate-x-1/2 z-10">
-            <PlayerAvatar size={48} />
-            <div
-              className="text-xs font-bold text-center mt-1 px-2 py-0.5 rounded-full whitespace-nowrap"
-              style={{ backgroundColor: colors.accentGold, color: "#0D0508" }}
-            >
-              {youAreHereLabel}
-            </div>
-          </div>
-        )}
-
-        <button
-          onClick={() => !flags.isLocked && navigate(node.path)}
-          disabled={flags.isLocked}
-          className="rounded-full flex items-center justify-center flex-shrink-0 shadow-lg transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:hover:scale-100 relative"
+      <>
+        {/* beside the stop, on the side away from its label, so it never covers the palace above it */}
+        <div
+          className="absolute z-10 flex flex-col items-center pointer-events-none"
           style={{
-            width: size,
-            height: size,
-            backgroundColor: flags.isLocked ? colors.cardBackground : `${node.color}30`,
-            border: `3px solid ${flags.isLocked ? colors.cardBorder : node.color}`,
-            opacity: flags.isLocked ? 0.5 : 1,
+            left: `${(nodes[current].x / w) * 100}%`,
+            top: `${(nodes[current].y / h) * 100}%`,
+            transform: labelLeft(nodes[current].x) ? `translate(${(big ? 52 : 44) / 2 + 10}px, -50%)` : `translate(calc(-100% - ${(big ? 52 : 44) / 2 + 10}px), -50%)`,
           }}
         >
-          {flags.isLocked ? (
-            <Lock size={size >= 60 ? 22 : 18} style={{ color: colors.textSecondary }} />
-          ) : (
-            <span style={{ fontSize: size >= 60 ? 24 : 20 }}>{node.icon}</span>
-          )}
-          {flags.isComplete && (
-            <div
-              className="absolute -top-1 -right-1 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: colors.accentTeal, width: 20, height: 20 }}
-            >
-              <CheckCircle2 size={14} color="#0D0508" />
-            </div>
-          )}
-        </button>
-
-        <div
-          className="mt-2 px-2 py-1 rounded-lg"
-          style={{ backgroundColor: "rgba(13,5,8,0.62)" }}
-        >
-          <p
-            className="text-[10px] font-bold uppercase tracking-wider"
-            style={{ color: flags.isLocked ? colors.textSecondary : roleColor }}
-          >
-            {node.kind === "module" ? "Module" : "Game"}
-          </p>
-          <p
-            className="text-xs font-semibold leading-tight"
-            style={{ color: flags.isLocked ? colors.textSecondary : node.kind === "game" ? roleColor : "#FFFFFF" }}
-          >
-            {node.name}
-          </p>
-          <p className="text-[10px]" style={{ color: "#D8D0D4" }}>
-            +{node.xpReward} XP
-          </p>
+          <PlayerAvatar size={big ? 46 : 38} />
+          <span className="font-bold px-2 py-0.5 rounded-full whitespace-nowrap mt-0.5" style={{ backgroundColor: GOLD, color: "#0D0508", fontSize: big ? 12 : 10 }}>
+            {hasProgress ? "You are here" : "Start here"}
+          </span>
         </div>
-      </div>
+
+        {stops.map((s, i) => {
+          const isDone = stopDone[i];
+          const isLockedStop = stopLocked[i] && !isDone;
+          const isCurrent = i === current;
+          const isSelected = i === selected;
+          const bg = isDone ? GOLD : isLockedStop ? "rgba(80,70,100,0.9)" : ACCENT;
+          const left = labelLeft(nodes[i].x);
+          const size = big ? 52 : 44;
+          return (
+            <button
+              key={s.module.id}
+              type="button"
+              onClick={() => setSelected(i)}
+              aria-label={`Module ${s.number}: ${s.module.name}${isDone ? " (finished)" : isLockedStop ? " (locked)" : ""}`}
+              aria-current={isSelected ? "true" : undefined}
+              className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full font-extrabold transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              style={{
+                left: `${(nodes[i].x / w) * 100}%`,
+                top: `${(nodes[i].y / h) * 100}%`,
+                width: size,
+                height: size,
+                fontSize: big ? 20 : 16,
+                background: bg,
+                color: isDone ? "#1b1245" : "#ffffff",
+                border: `2px solid ${isSelected ? "#ffffff" : "rgba(255,255,255,0.35)"}`,
+                boxShadow: isCurrent ? `0 0 0 6px ${ACCENT}55, 0 0 18px ${ACCENT}` : isSelected ? "0 0 0 3px rgba(255,255,255,0.5)" : "0 3px 8px rgba(0,0,0,0.45)",
+                animation: isCurrent && !isDone ? "argPulse 2s ease-in-out infinite" : undefined,
+              }}
+            >
+              {isDone ? <Check size={big ? 26 : 22} strokeWidth={3} /> : s.number}
+              {isLockedStop && (
+                <span
+                  className="absolute flex items-center justify-center rounded-full"
+                  style={{ top: -6, right: -6, width: big ? 22 : 19, height: big ? 22 : 19, background: "#1b1245", border: "1.5px solid rgba(255,255,255,0.6)", color: "#fff" }}
+                  aria-hidden="true"
+                >
+                  <Lock size={big ? 12 : 10} />
+                </span>
+              )}
+              <span
+                className="absolute font-bold whitespace-nowrap px-2 py-0.5 rounded"
+                style={{
+                  [left ? "right" : "left"]: size + 8,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  background: "rgba(13,5,25,0.72)",
+                  color: "#F0E0E4",
+                  pointerEvents: "none",
+                  fontSize: big ? 13 : 10,
+                }}
+              >
+                {s.module.name}
+              </span>
+            </button>
+          );
+        })}
+      </>
     );
   }
 
+  /** What is at the selected stop: its module, games and story levels. */
+  const card = (
+    <section
+      className="rounded-2xl p-5"
+      style={{ backgroundColor: colors.cardBackground, border: `1px solid ${colors.cardBorder}` }}
+      aria-label={`Module ${stop.number}: ${stop.module.name}`}
+    >
+      <div className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: colors.accentTeal }}>
+        Module {stop.number}
+      </div>
+      <h2 className="text-xl font-bold mb-1" style={{ color: colors.textPrimary }}>{stop.module.name}</h2>
+      <p className="text-sm mb-4" style={{ color: colors.textSecondary }}>{stop.description}</p>
+
+      <div className="space-y-2">
+        {stop.items.map((it) => {
+          const done = it.isComplete();
+          const locked = it.kind === "story" ? stopLocked[selected] && !stopDone[selected] : isLocked(it);
+          return (
+            <button
+              key={`${it.kind}-${it.id}`}
+              onClick={() => !locked && navigate(it.path)}
+              disabled={locked}
+              className="w-full flex items-center gap-3 p-3 rounded-xl text-left transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:hover:scale-100"
+              style={{
+                backgroundColor: done ? "rgba(255,198,39,0.1)" : "rgba(127,127,127,0.06)",
+                border: `1px solid ${done ? GOLD : colors.cardBorder}`,
+                opacity: locked ? 0.55 : 1,
+              }}
+            >
+              <span className="text-2xl flex-shrink-0" aria-hidden="true">{it.icon}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider" style={{ color: it.kind === "game" ? colors.accentPink : colors.accentTeal }}>
+                  {KIND_LABEL[it.kind]}
+                </span>
+                <span className="block text-sm font-semibold leading-tight" style={{ color: colors.textPrimary }}>{it.name}</span>
+                {it.xp !== undefined && <span className="block text-[11px]" style={{ color: colors.textSecondary }}>+{it.xp} XP</span>}
+              </span>
+              {locked ? (
+                <Lock size={18} style={{ color: colors.textSecondary }} />
+              ) : done ? (
+                <span className="flex items-center gap-1 text-xs font-bold" style={{ color: colors.accentTeal }}><Check size={16} strokeWidth={3} /> Done</span>
+              ) : (
+                <ArrowRight size={18} style={{ color: colors.textSecondary }} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {stopLocked[selected] && !stopDone[selected] && (
+        <p className="text-xs mt-3" style={{ color: colors.textSecondary }}>Finish the earlier stops on the mountain to open this one.</p>
+      )}
+    </section>
+  );
+
+  // The wide picture is 16:9, sized to the screen between the header and the progress strip (never smaller than 560px tall); the stops share its coordinates.
+  const sceneHeight = `max(560px, calc(100vh - ${HEADER_PX}px - ${PROGRESS_STRIP_HEIGHT}))`;
+
   return (
-    <div className="min-h-screen" style={{ backgroundColor: colors.background }}>
+    <div className="min-h-screen" style={{ backgroundColor: wide ? "#1b1245" : colors.background }}>
       <Header />
 
-      <main className="max-w-3xl mx-auto px-4 py-12">
-        {/* mb-24 leaves room for the "You are here" marker above the first stop, so it doesn't sit on the subtitle */}
-        <div className="text-center mb-24">
-          <h1 className="text-3xl font-bold mb-2" style={{ color: colors.textPrimary }}>
-            Your Path
-          </h1>
-          <p style={{ color: colors.textSecondary }}>
-            Modules and their matching games, in order — complete one to unlock the next
-          </p>
-        </div>
-
-        <div className="relative" ref={trailRef}>
-          {roadSegments.map((seg, i) => (
-            <img
-              key={i}
-              src={roadImg}
-              alt=""
-              className="absolute pointer-events-none select-none"
+      {wide ? (
+        <main className="relative w-full overflow-hidden" style={{ height: sceneHeight }}>
+          {/* The mountain is centred in the space to the left of the side column. It is as large as fits that space (leaving a margin so
+              no stop or label touches the edge) and the full height of the screen, and it sits at the bottom. The sky, hills and lake carry
+              on past its edges, behind the side column. 47.66% = where the middle of the stops (x 610 of 1280) sits across the picture. */}
+          <div className="absolute inset-y-0 left-0" style={{ right: CARD_COLUMN }}>
+            <div
+              className="absolute bottom-0"
               style={{
-                left: seg.left,
-                top: seg.top,
-                height: seg.height,
-                width: seg.height * ROAD_RATIO,
-                transform: `translate(-50%, -50%) ${seg.flip ? "scaleX(-1)" : ""}`,
-                zIndex: 0,
+                left: "50%",
+                width: `min(calc(${sceneHeight} * 16 / 9), calc((100% - ${SIDE_MARGIN}px) * 2))`,
+                aspectRatio: "16 / 9",
+                transform: "translateX(-47.66%)",
               }}
-            />
-          ))}
-
-          <div className="relative flex flex-col gap-16" style={{ zIndex: 1 }}>
-            {levels.map((level, idx) => {
-              const justify = WAVE_POSITIONS[idx % WAVE_POSITIONS.length];
-              // Levels sitting at the left edge need clearance from the fixed,
-              // draggable "Ask Wave" button which defaults to the bottom-left.
-              const needsClearance = justify === "flex-start";
-              const itemCount = 1 + level.games.length;
-              const { width: islandWidth, height: islandHeight } = islandSizeFor(itemCount);
-              const flipTrees = idx % 2 === 1;
-
-              return (
-                <motion.div
-                  key={level.module.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(idx * 0.08, 0.4) }}
-                  className="relative flex"
-                  style={{ justifyContent: justify }}
-                >
-                  <div
-                    ref={(el) => {
-                      islandRefs.current[idx] = el;
-                    }}
-                    className="relative flex items-center justify-center"
-                    style={{
-                      width: islandWidth,
-                      height: islandHeight,
-                      maxWidth: "88vw",
-                      marginLeft: needsClearance ? 100 : 0,
-                    }}
-                  >
-                    <img
-                      src={islandImg}
-                      alt=""
-                      className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
-                    />
-                    <img
-                      src={treeImg}
-                      alt=""
-                      className="absolute pointer-events-none select-none"
-                      style={{
-                        width: islandWidth * 0.26,
-                        top: "-10%",
-                        left: flipTrees ? undefined : "0%",
-                        right: flipTrees ? "0%" : undefined,
-                        transform: flipTrees ? "scaleX(-1)" : undefined,
-                      }}
-                    />
-                    <img
-                      src={treeImg}
-                      alt=""
-                      className="absolute pointer-events-none select-none"
-                      style={{
-                        width: islandWidth * 0.16,
-                        bottom: "-6%",
-                        right: flipTrees ? undefined : "6%",
-                        left: flipTrees ? "6%" : undefined,
-                        transform: flipTrees ? undefined : "scaleX(-1)",
-                      }}
-                    />
-
-                    <div
-                      className="relative flex flex-row flex-wrap items-center justify-center gap-x-4 gap-y-2 p-2"
-                      style={{ zIndex: 1 }}
-                    >
-                      {renderNode(level.module, 64)}
-
-                      {level.games.length > 0 && (
-                        <div className="flex flex-wrap justify-center gap-3">
-                          {level.games.map((game) => renderNode(game, 52))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+            >
+              <PathScene />
+              {markers(PATH_NODES, PATH_W, PATH_H, true, (x) => x >= 740)}
+            </div>
           </div>
-        </div>
-      </main>
+
+          {/* The side column: the title, then the stop's card (it scrolls if it is long), then the key. */}
+          <div className="absolute right-6 top-6 bottom-6 flex flex-col gap-4" style={{ width: CARD_WIDTH }}>
+            <h1 className="text-3xl font-bold flex-none" style={{ color: "#ffffff", textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>
+              Journey Map
+            </h1>
+            <div className="min-h-0 overflow-y-auto">{card}</div>
+            <div className="mt-auto flex-none rounded-xl px-4 py-3" style={{ background: "rgba(13,5,25,0.72)", border: "1px solid rgba(255,255,255,0.18)" }}>
+              <Legend />
+            </div>
+          </div>
+        </main>
+      ) : (
+        <main className="max-w-5xl mx-auto px-4 py-10">
+          <h1 className="text-3xl font-bold mb-8 text-center" style={{ color: colors.textPrimary }}>
+            Journey Map
+          </h1>
+          <div className="grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] gap-6 items-start justify-center">
+            <div>
+              <ArgoniaMountain>{markers(TALL_NODES, 360, 640, false, (x) => x > 180)}</ArgoniaMountain>
+              <div className="mt-3 rounded-xl px-4 py-3" style={{ background: "rgba(13,5,25,0.72)", border: "1px solid rgba(255,255,255,0.18)" }}>
+                <Legend compact />
+              </div>
+            </div>
+            {card}
+          </div>
+        </main>
+      )}
+
+      <style>{`@keyframes argPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }`}</style>
     </div>
   );
 }

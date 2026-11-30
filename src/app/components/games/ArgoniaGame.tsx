@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Lock, Check, RotateCcw, Zap, ScrollText, Map as 
 import { GameHeader } from "./GameHeader";
 import { ArgoniaFigure3D, type FigureKind } from "./ArgoniaFigure3D";
 import { ArgoniaPortrait } from "./ArgoniaPortrait";
-import worldPicture from "../../assets/argonia-world.jpg";
+import { CITY_WELCOME as WELCOME } from "../../data/argoniaCityData";
 import { PlayerAvatar } from "../PlayerAvatar";
 import { FloatingWave } from "../FloatingWave";
 import { addXP, saveHighScore, getUserData } from "../../utils/userData";
@@ -30,7 +30,7 @@ const XP_FLAG_RIGHT = 10;
 const XP_FLAG_WRONG = -5;
 
 // Where each level sits on the map (top = the palace, bottom = the great lake). Coordinates are on a 360 x 640 canvas.
-const NODES: Array<{ x: number; y: number }> = [
+export const NODES: Array<{ x: number; y: number }> = [
   { x: 235, y: 118 },
   { x: 118, y: 196 },
   { x: 240, y: 274 },
@@ -38,6 +38,17 @@ const NODES: Array<{ x: number; y: number }> = [
   { x: 245, y: 430 },
   { x: 120, y: 506 },
   { x: 200, y: 576 },
+];
+
+/** Where each trial sits on the watercolour picture, as a percentage of its width and height: the castle gate at the top, down through the village to the river. */
+const QUEST_STOPS: Array<{ x: number; y: number }> = [
+  { x: 70.8, y: 27 }, // 1 The Palace Gate: the castle gate at the top of the winding road
+  { x: 60.3, y: 48.6 }, // 2 The Eastgate: the arched wall on the road
+  { x: 84, y: 71 }, // 3 The Codex Workshop: the water wheel at the mill
+  { x: 39.4, y: 86.8 }, // 4 The University Hall: the scholar reading on the wall
+  { x: 8, y: 66 }, // 5 The Market Below: the striped market stall
+  { x: 30, y: 62 }, // 6 The Scribes' Hall: the big stone house in the village
+  { x: 61, y: 90 }, // 7 The Great Lake: the river under the bridge
 ];
 
 /** A beat's heading, with its 3D figure beside it when it has one (stacked on a phone, side by side from `sm` up). */
@@ -60,24 +71,9 @@ function BeatHead({ figure, portrait, name, talking = false, children }: { figur
 
 // ─── MAP ─────────────────────────────────────────────────────────────────────
 
-export function ArgoniaMap({
-  done,
-  selected,
-  onSelect,
-  onStart,
-}: {
-  done: string[];
-  selected: number;
-  onSelect: (i: number) => void;
-  onStart: (i: number) => void;
-}) {
-  const level = ARGONIA_LEVELS[selected];
-  const unlocked = isLevelUnlocked(selected, done);
-  const finished = done.includes(level.id);
-  const current = ARGONIA_LEVELS.findIndex((l, i) => isLevelUnlocked(i, done) && !done.includes(l.id));
-  const playable = ARGONIA_LEVELS.filter((l) => l.playable);
-
-  // a smooth winding trail through the level nodes
+/** The mountain of Argonia, from the palace in the clouds down to the great lake, with the winding trail. Stops are drawn on top as children. */
+export function ArgoniaMountain({ children }: { children?: React.ReactNode }) {
+  // a smooth winding trail through the stops
   const trail = useMemo(() => {
     let d = `M ${NODES[0].x} ${NODES[0].y}`;
     for (let i = 1; i < NODES.length; i++) {
@@ -90,10 +86,7 @@ export function ArgoniaMap({
   }, []);
 
   return (
-    <div className="grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] gap-6 items-start justify-center">
-      {/* ── left: the mountain and the selected trial ───────────────────────── */}
-      <div>
-        <div className="relative rounded-3xl overflow-hidden shadow-2xl" style={{ border: `1px solid ${ACCENT}55` }}>
+    <div className="relative rounded-3xl overflow-hidden shadow-2xl" style={{ border: `1px solid ${ACCENT}55` }}>
           <svg viewBox="0 0 360 640" className="w-full block" role="img" aria-label="Map of Argonia, from the palace at the top to the great lake at the bottom">
             <defs>
               <linearGradient id="argSky" x1="0" y1="0" x2="0" y2="1">
@@ -136,6 +129,36 @@ export function ArgoniaMap({
             <path d={trail} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="10" strokeLinecap="round" />
             <path d={trail} fill="none" stroke={GOLD} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 9" opacity="0.85" />
           </svg>
+      {children}
+    </div>
+  );
+}
+
+export function ArgoniaMap({
+  done,
+  selected,
+  onSelect,
+  onStart,
+  intro,
+}: {
+  done: string[];
+  selected: number;
+  onSelect: (i: number) => void;
+  onStart: (i: number) => void;
+  /** Shown right under the picture (the welcome, on a first visit). */
+  intro?: React.ReactNode;
+}) {
+  const level = ARGONIA_LEVELS[selected];
+  const unlocked = isLevelUnlocked(selected, done);
+  const finished = done.includes(level.id);
+  const current = ARGONIA_LEVELS.findIndex((l, i) => isLevelUnlocked(i, done) && !done.includes(l.id));
+  const playable = ARGONIA_LEVELS.filter((l) => l.playable);
+
+  return (
+    <div>
+      {/* The watercolour picture of Argonia is the map: the seven trials are stops on it, from the castle gate down through the village to the river. */}
+      <div className="relative w-full overflow-hidden rounded-2xl shadow-2xl" style={{ aspectRatio: "16 / 9", border: `2px solid ${GOLD}`, backgroundColor: "#1b0f2e" }}>
+        <img src={WELCOME.image} alt={WELCOME.alt} className="absolute inset-0 w-full h-full select-none" style={{ objectFit: "cover" }} draggable={false} />
 
           {/* the level markers: real buttons, so they work with keyboard and touch */}
           {ARGONIA_LEVELS.map((lv, i) => {
@@ -184,11 +207,16 @@ export function ArgoniaMap({
               </button>
             );
           })}
-        </div>
 
+      </div>
+
+      {intro}
+
+      <div className="grid md:grid-cols-2 gap-6 items-start mt-6">
+        <div>
         {/* the selected trial */}
         <div
-          className="mt-4 rounded-2xl p-5"
+          className="rounded-2xl p-5"
           style={{ backgroundColor: "rgba(255,255,255,0.05)", border: `1px solid ${ACCENT}55` }}
         >
           <div className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: ACCENT }}>
@@ -212,9 +240,10 @@ export function ArgoniaMap({
             </div>
           )}
         </div>
-      </div>
 
-      {/* ── right: the mystery and the clue board ───────────────────────────── */}
+        </div>
+
+        {/* ── the mystery and the clue board ───────────────────────────── */}
       <aside className="space-y-4">
         {/* on the very first visit the story card above already says this */}
         {done.length > 0 && (
@@ -275,6 +304,7 @@ export function ArgoniaMap({
           </div>
         </div>
       </aside>
+      </div>
     </div>
   );
 }
@@ -587,23 +617,26 @@ export function ArgoniaGame() {
       <main className="max-w-5xl mx-auto px-4 py-8">
         {view === "map" ? (
           <>
-            {done.length === 0 && (
-              <div className="mb-6 rounded-3xl p-6 md:p-8 shadow-2xl" style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.25), rgba(139,28,64,0.25))", border: `1px solid ${ACCENT}66` }}>
-                <img src={worldPicture} alt="The kingdom of Argonia: the palace above a village, a lake and a windmill at sunset" className="w-full rounded-2xl mb-5 object-cover" style={{ aspectRatio: "16 / 6", objectPosition: "50% 12%", border: `1px solid ${ACCENT}66` }} />
-                <div className="text-xs font-bold tracking-widest uppercase mb-2" style={{ color: GOLD }}>The story so far</div>
-                <h2 className="text-2xl md:text-3xl font-bold mb-3" style={{ color: "#ffffff" }}>The king has vanished.</h2>
-                <p className="leading-relaxed mb-5 max-w-2xl" style={{ color: "rgba(255,255,255,0.85)", fontFamily: "Georgia, serif", fontSize: 17 }}>
-                  Argonia is a kingdom high on a mountain in the clouds. Its king, your oldest friend, has disappeared without a trace, and so has his codex, the machine that answers questions written on slips of paper. You were away for two years. Now you're home, and the palace doors are closing. Learn to use your own codex, and to doubt it, and find out what happened.
-                </p>
-                <button onClick={() => start(0)} className="flex items-center gap-2 px-7 py-3 rounded-xl font-bold hover:scale-105 transition-transform" style={{ backgroundColor: GOLD, color: "#0D0508" }}>
-                  Begin your journey <ArrowRight size={18} />
-                </button>
-              </div>
-            )}
             <Link to="/games/argonia/city" className="flex items-center gap-2 mb-4 text-sm font-semibold underline" style={{ color: GOLD }}>
               🏙️ Or explore the whole city: click its buildings, people and objects
             </Link>
-            <ArgoniaMap done={done} selected={selected} onSelect={setSelected} onStart={start} />
+            <ArgoniaMap
+              done={done}
+              selected={selected}
+              onSelect={setSelected}
+              onStart={start}
+              intro={
+                done.length === 0 ? (
+                  <div className="mt-5 rounded-3xl p-6 shadow-2xl text-center" style={{ backgroundColor: "rgba(255,255,255,0.05)", border: `1px solid ${ACCENT}55`, animation: "argEnter 0.5s ease both" }}>
+                    <h2 className="text-2xl font-bold mb-3" style={{ color: GOLD }}>{WELCOME.title}</h2>
+                    <p className="max-w-2xl mx-auto mb-5" style={{ color: "rgba(255,255,255,0.88)", fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.6 }}>{WELCOME.text}</p>
+                    <button onClick={() => start(0)} className="inline-flex items-center gap-2 px-8 py-3 rounded-xl font-bold hover:scale-105 transition-transform" style={{ backgroundColor: GOLD, color: "#0D0508" }}>
+                      Begin your journey <ArrowRight size={18} />
+                    </button>
+                  </div>
+                ) : undefined
+              }
+            />
           </>
         ) : (
           <ArgoniaLevelPlayer

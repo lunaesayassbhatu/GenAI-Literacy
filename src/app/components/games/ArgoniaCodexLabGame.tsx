@@ -292,7 +292,7 @@ export function ArgoniaCodexLabGame() {
   if (awarded !== null) {
     return (
       <Shell title={L.title} subtitle="A text investigation" wave="You've seen how a codex learns. What it reads shapes everything it says.">
-        <ResultCard gameTitle={L.title} score={xp} awarded={awarded} clue={L.clue} takeaway={L.takeaway} onReplay={replay} nextTo="/games/argonia" nextLabel="Back to the quest map" />
+        <ResultCard gameTitle={L.title} score={xp} awarded={awarded} clue={L.clue} takeaway={L.takeaway} onReplay={replay} />
       </Shell>
     );
   }

@@ -1,39 +1,28 @@
 import type { Step } from "../moduleStepsData";
 
 // Module 4 (internal id "module-5"): GenAI and Bias.
-// Built from the page-by-page draft for Halle. Every source has a reference (the magnifying glass shows it) and, where there is a
-// web page, a link that opens it. Story characters keep the cast they were written with: Dev, Jordan and Aisha (he, he, she).
+// Built from the team's "Module Content" document (Module 4, pages 1 to 8). The words, the scenarios, the four knowledge checks and the key
+// takeaways follow the document; where it gives a reference, the magnifying glass shows it (a link opens the page, a citation opens a small box).
+// Story characters keep the cast they were written with: Dev, Jordan and Sofia.
 
-// Reference lists for the magnifying glasses. *Asterisks* make the journal or book title italic.
-const NIST = {
-  link: "https://doi.org/10.6028/NIST.SP.1270",
-  citation:
-    "Schwartz, R., Vassilev, A., Greene, K., Perine, L., Burt, A., & Hall, P. (2022). *Towards a standard for identifying and managing bias in artificial intelligence* (NIST Special Publication 1270). National Institute of Standards and Technology.",
-};
-const OBERMEYER = {
-  link: "https://chmi.berkeley.edu/news/dissecting-racial-bias-in-an-algorithm-used-to-manage-the-health-of-populations",
-  citation:
-    "Obermeyer, Z., Powers, B., Vogeli, C., & Mullainathan, S. (2019). Dissecting racial bias in an algorithm used to manage the health of populations. *Science, 366*(6464).",
-};
-const DANESHJOU = {
-  link: "https://pubmed.ncbi.nlm.nih.gov/35960806/",
-  citation:
-    "Daneshjou, R., et al. (2022). Disparities in dermatology AI performance on a diverse, curated clinical image set. *Science Advances, 8*(32).",
-};
-const LIANG = {
-  link: "https://www.timeshighereducation.com/news/ai-text-detectors-biased-against-non-native-english-speakers?site=cn",
-  citation:
-    "Liang, W., Yuksekgonul, M., Mao, Y., Wu, E., & Zou, J. (2023). GPT detectors are biased against non-native English writers. *Patterns*.",
-};
-const WAN = {
-  link: "https://arxiv.org/html/2310.09219v5",
-  citation:
-    "Wan, Y., et al. (2023). \"Kelly is a warm person, Joseph is a role model\": Gender biases in LLM-generated reference letters. *Findings of the Association for Computational Linguistics: EMNLP 2023*.",
-};
-const AMAZON = {
-  link: "https://www.cnbc.com/2018/10/10/amazon-scraps-a-secret-ai-recruiting-tool-that-showed-bias-against-women.html",
-  citation:
-    "Dastin, J. (2018, October 10). Amazon scraps secret AI recruiting tool that showed bias against women. *Reuters*.",
+// Reference lists for the magnifying glasses. *Asterisks* make the journal or book title italic. A bubble holds one link and one citation,
+// so where a bubble rests on several works they are listed together in its citation, separated by bullets.
+const FERGUS = "Fergus, R. (2024). Biased technology: The automated discrimination of facial recognition. *ACLU Minnesota*.";
+const BENJAMIN = "Benjamin, R. (2019). Assessing risk, automating racism. *Science, 366*(6464), 421–422.";
+const HOFMANN = "Hofmann, V., Kalluri, P. R., Jurafsky, D., & King, S. (2024). AI generates covertly racist decisions about people based on their dialect. *Nature, 633*(8028), 147–154.";
+
+const LINKS = {
+  apa: "https://www.apa.org/topics/racism-bias-discrimination/index",
+  sciencedirect: "https://www.sciencedirect.com/science/article/pii/S0378720625000060",
+  ibmBias: "https://www.ibm.com/think/topics/algorithmic-bias",
+  aclu: "https://www.aclu-mn.org/news/biased-technology-automated-discrimination-facial-recognition/",
+  benjamin: "https://www.science.org/doi/pdf/10.1126/science.aaz3873",
+  mit: "https://oecs.mit.edu/pub/b61joemo/",
+  implicit: "https://www.atrainceu.com/content/1-bias-implicit-and-explicit",
+  hofmann: "https://www.nature.com/articles/s41586-024-07856-5.pdf",
+  alon: "https://www.researchgate.net/publication/403233116_Bias_and_Representation_in_AI_Generated_Text-to-Image_in_Education_A_Systematic_Review",
+  armstrong: "https://doi.org/10.1145/3689904.3694699",
+  paloalto: "https://www.paloaltonetworks.com/cyberpedia/what-is-ai-bias",
 };
 
 export const module5Steps: Step[] = [
@@ -44,11 +33,11 @@ export const module5Steps: Step[] = [
       badge: "Module 4",
       title: "GenAI and Bias",
       highlightWord: "Bias",
-      subtitle: "Understand AI bias, unequal representation, and why trust in AI needs to be earned, not assumed.",
+      subtitle: "Understand what AI bias is, how it can happen, and what its impacts might be.",
       learningPoints: [
-        "⚖️ How algorithmic bias shapes AI outputs, even without intent",
-        "🏫 Why neither rejecting nor blindly accepting AI serves students well",
-        "🔍 How to evaluate AI tools critically and earn trust through evidence"
+        "⚖️ How human bias can shape GenAI outputs",
+        "🌍 How bias in GenAI can have real-world consequences, especially on socially marginalized communities",
+        "🔍 How to critically evaluate GenAI tools and their outputs, and how evidence is required for trust"
       ],
       info: {
         time: "~15 min",
@@ -59,77 +48,74 @@ export const module5Steps: Step[] = [
     }
   },
 
-  // ── SECTION 1 ──────────────────────────────────────────────────────────────
+  // ── SECTION 1 (document page 2) ────────────────────────────────────────────
   {
     type: "wave-talk",
     data: {
       section: "1 of 3",
-      title: "Not everyone gets the same AI",
-      subtitle: "AI output reflects the data it was trained on, and that data carries the biases of the world that produced it.",
+      title: "GenAI is not objective or neutral, it can produce and support already existing biases.",
+      subtitle: "AI output reflects the data it was trained on. The data carries the bias of the society and people in the training data that produced it.",
       messages: [
         {
-          text: "This is called algorithmic bias: when patterns in training data cause AI to produce outputs that are skewed, unrepresentative, or unfair. Researchers describe three kinds: systemic (built into institutions and society), statistical (gaps or skews in the data), and human (the choices people make). ⚖️",
+          text: "Before we get into bias found in GenAI, it is important to define and understand what bias is. According to the American Psychological Association, bias is “a partiality, an inclination or predisposition for or against something.” ⚖️",
           mood: "thinking",
-          link: NIST.link,
-          citation: NIST.citation,
-          example: false
+          link: LINKS.apa
         },
         {
-          text: "It shows up in ways like: certain names or faces associated with certain roles, some languages handled better than others, and historical inequalities quietly reinforced.",
-          mood: "default"
-        }
-      ]
-    }
-  },
-  {
-    type: "web-map",
-    data: {
-      section: "1 of 3",
-      title: "Where can bias enter?",
-      subtitle: "Bias can creep in at every stage, from the data to the way a tool is used.",
-      center: "Bias in GenAI",
-      waveMessage: "Bias doesn't come from one place. Take a look at how many points along the way can shape what a tool produces.",
-      nodes: [
-        { lines: ["Training", "data"], tone: "maroon" },
-        { lines: ["Who labels", "the data"], tone: "pink" },
-        { lines: ["Design", "choices"], tone: "teal" },
-        { lines: ["Who builds", "the tool"], tone: "gold" },
-        { lines: ["How it", "is used"], tone: "maroon" },
-        { lines: ["Feedback", "loops"], tone: "pink" }
-      ],
-      links: [
+          text: "Bias can be explicit or implicit, in other words, we can be aware of it or not. Bias can affect our actions and beliefs, which can lead to prejudice, stereotyping, and discrimination based on an individual or group’s race, gender, sexual orientation, age, religion, etc.",
+          mood: "default",
+          link: LINKS.apa
+        },
         {
-          label: "NIST Special Publication 1270: Towards a Standard for Identifying and Managing Bias in Artificial Intelligence",
-          url: NIST.link
-        }
-      ]
-    }
-  },
-  {
-    type: "wave-talk",
-    data: {
-      section: "1 of 3",
-      title: "Not everyone gets the same AI",
-      subtitle: "",
-      messages: [
+          text: "GenAI uses algorithms based on patterns found in data. When the data or algorithms include consistent bias patterns, GenAI and the LLMs behind them can produce outputs that perpetuate biased information and ideas. This bias can impact people based on different variables, including gender, race, culture, and ideology.",
+          mood: "default",
+          link: LINKS.ibmBias
+        },
         {
-          text: "A hospital algorithm used past health spending to decide which patients needed extra care. On average, less money is spent on Black patients at the same level of illness, so the algorithm scored them as healthier than equally sick white patients, and fewer of them were flagged for extra care. 🏥",
+          text: "It is important to remember that technology is not created and used separately from the biases and discrimination that exist in our society. While GenAI is often framed as being a less biased and more neutral source of information and ideas, this is not possible given how it is created.",
           mood: "hint",
-          link: OBERMEYER.link,
-          citation: OBERMEYER.citation
+          link: LINKS.aclu,
+          citation: `${FERGUS} • ${BENJAMIN}`
         },
         {
-          text: "Skin-condition AI models did well in their original tests but did worse on images of dark skin. Researchers found their accuracy score dropped by 27 to 36 percent on a more diverse set of images. A model can look accurate overall and still fail some groups. 🔬",
+          text: "Additionally, the algorithms within the model itself can amplify the bias found in training data. These algorithms can magnify patterns and historical prejudices through mathematical assumptions and statistical properties.",
+          mood: "thinking"
+        },
+        {
+          text: "For example, algorithms might emphasize patterns found in majority groups, leading to poor performance for minority groups. Additionally, it may not receive enough data from certain groups, so the model may fail to capture their specific needs.",
+          mood: "thinking"
+        },
+        {
+          text: "Even when intending to be inclusive, there is not always data that is readily accessible to represent different groups that will be using the resulting GenAI tools. This can impact minority groups since they represent a smaller portion of the population and/or are often ignored in decision making and design.",
+          mood: "default",
+          citation: "Goldshtein, M., Ocumpaugh, J., Potter, A., & Roscoe, R. D. (2024). The social consequences of language technologies and their underlying language ideologies. In *International Conference on Human-Computer Interaction* (pp. 271–290). Springer Nature Switzerland."
+        },
+        {
+          text: "The selected training data must also be organized, cleaned, and labeled by humans, since LLMs do not learn entirely on their own. This process can include data scientists, data annotators, or content moderators.",
+          mood: "default"
+        },
+        {
+          text: "Another contributing element is the developers of the LLMs. Developers have to make many decisions about the makeup of the training datasets, performance thresholds, checks for bias, etc. Developers and companies may prioritize certain user groups while neglecting others (whether intentionally or not), such as the tendency for facial recognition tools to work better for middle-aged, white men.",
           mood: "thinking",
-          link: DANESHJOU.link,
-          citation: DANESHJOU.citation
+          link: LINKS.mit,
+          citation: FERGUS
         },
         {
-          text: "Dev is working on a class project and checks the photo dataset his group downloaded. Most of the faces belong to one group of people. He realizes a model trained on it may work better for some people than for others, so he raises it with his group before they build anything.",
+          text: "The black box property of LLMs can further exacerbate these biases. While you can ask a human how they made a decision and hold them accountable for their behaviors, GenAI does not allow us to see its thought process and can’t easily be held accountable. 📦",
+          mood: "hint"
+        },
+        {
+          text: "To summarize, since humans are inherently biased and GenAI is created, trained, and maintained by humans, GenAI has been shown to produce and perpetuate biased outputs.",
           mood: "celebrate"
         },
         {
-          text: "The AI isn't making a deliberate choice. But the pattern is still there, and worth noticing. Assuming AI outputs are neutral is the mistake. Recognizing that they reflect the gaps in training data is the skill. 💡",
+          scenario: true,
+          text: "Jordan wants to create some concept art for a book that he is writing. He prompts GenAI to create a detective, a doctor, and a nurse. Both the detective and the doctor are generated as middle-aged, white men, while the nurse is portrayed as a young, white woman. Jordan considers how the data that GenAI is trained on might have influenced these depictions.",
+          mood: "hint"
+        },
+        {
+          scenario: true,
+          text: "He specifies the prompt, providing more specific age and physical descriptions. This time, the images are closer to what he wants, but not quite right. Jordan decides that if he needs more detailed art for his book, he will find a human artist to help him with it. 🎨",
           mood: "hint"
         }
       ]
@@ -140,21 +126,19 @@ export const module5Steps: Step[] = [
     data: {
       section: "1",
       number: "1",
-      question: "What is algorithmic bias in GenAI?",
+      question: "True or False. Since GenAI is a technology, it is free from human biases and can be trusted to be objective and neutral.",
       options: [
-        { text: "When AI intentionally favors certain users", correct: false, feedback: "AI doesn't make deliberate choices about users. The skew comes from patterns in the data it learned from." },
-        { text: "When users misuse AI tools in unfair ways", correct: false, feedback: "That's about how people use a tool. Algorithmic bias is about patterns inside the tool's training data." },
-        { text: "When patterns in training data cause AI outputs to be skewed or unrepresentative", correct: true },
-        { text: "When AI produces random errors that affect some topics more than others", correct: false, feedback: "Bias isn't random. It follows patterns in the data, which is why it keeps affecting the same groups." }
+        { text: "True.", correct: false, feedback: "GenAI is created, trained, and maintained by humans, using human data. Being a technology doesn’t make it neutral, it carries the biases that went into it." },
+        { text: "False.", correct: true }
       ],
       hints: [
-        "Think about where the skew comes from: the AI's intentions or the data it learned from?",
-        "Bias isn't about intent and it isn't random. It follows patterns.",
-        "Pick the option about patterns in training data."
+        "Think about who creates, trains, and maintains GenAI.",
+        "The data it learns from comes from people and society.",
+        "Pick the option that says it is not free from human bias."
       ],
-      correctFeedback: "Right! Bias in AI is inherited from data, not intent. The impact on people is still real.",
-      wrongFeedback: "Algorithmic bias isn't intentional, user misuse, or random. It comes from patterns in training data that cause outputs to be skewed or unrepresentative.",
-      xpReward: 25
+      correctFeedback: "Right! GenAI is not objective or neutral. It is built by humans from human data, so it can produce and support the biases that already exist.",
+      wrongFeedback: "GenAI isn’t free from bias. It is created, trained, and maintained by humans using human data, so it can reflect and reinforce existing biases.",
+      xpReward: 30
     }
   },
   {
@@ -162,81 +146,133 @@ export const module5Steps: Step[] = [
     data: {
       section: "1",
       number: "2",
-      question: "Amazon built a résumé-scoring tool trained on ten years of past résumés, most from men. It began to penalize résumés that included the word “women’s.” Why?",
+      question: "True or False. Even if developers of GenAI models make efforts to be inclusive, the data may still be biased due to small minority sample sizes or the algorithm’s design to replicate societal behaviors, which contain biases.",
       options: [
-        { text: "Engineers programmed it to prefer men", correct: false, feedback: "Nobody told the tool to do this. It learned the pattern from the data." },
-        { text: "It learned patterns from past hiring data that reflected who had been hired before", correct: true },
-        { text: "Women’s résumés were shorter than men’s", correct: false, feedback: "Length isn’t what the tool picked up on. It picked up on patterns in who had been hired before." },
-        { text: "The tool couldn’t read certain words", correct: false, feedback: "The tool read the words fine. The problem was what it learned to do with them." }
+        { text: "True.", correct: true },
+        { text: "False.", correct: false, feedback: "Good intentions aren’t enough. There may not be enough data about smaller groups, and algorithms can magnify the patterns in the data they learn from." }
       ],
       hints: [
-        "Think about what the tool learned from: ten years of past résumés.",
-        "Nobody had to intend it for the pattern to be learned.",
-        "Pick the option about learning from past hiring data."
+        "Think about whether there is always enough data about every group.",
+        "Algorithms can also magnify patterns found in majority groups.",
+        "Pick the option that says bias can remain even when developers try to be inclusive."
       ],
-      correctFeedback: "Right! The tool learned from past data, so it repeated the past. Nobody had to intend it. (Source: Dastin, 2018, Reuters.)",
-      wrongFeedback: "Nobody programmed the tool to prefer men. It learned from ten years of past hiring data, most of it from men, and repeated that pattern. (Source: Dastin, 2018, Reuters.)",
-      xpReward: 25
-    }
-  },
-  {
-    type: "knowledge-check",
-    data: {
-      section: "1",
-      number: "3",
-      question: "Why can an AI tool with high overall accuracy still be unfair?",
-      options: [
-        { text: "Overall accuracy is always calculated wrongly", correct: false, feedback: "The number can be calculated correctly and still hide a problem." },
-        { text: "An average can hide groups that the tool gets wrong more often", correct: true },
-        { text: "Accurate tools can’t be biased", correct: false, feedback: "A tool can be accurate for most people and still fail some groups, as the skin-condition models did." },
-        { text: "Accuracy only matters for image tools", correct: false, feedback: "Accuracy matters for every kind of tool, and so does asking who it works well for." }
-      ],
-      hints: [
-        "Think about the skin-condition models. They scored well overall.",
-        "An average blends everyone together.",
-        "Pick the option about the average hiding groups."
-      ],
-      correctFeedback: "Right! An average can hide who a tool fails. That’s why it’s worth asking how a tool performs for different groups.",
-      wrongFeedback: "A high overall score is an average, and an average can hide groups the tool gets wrong more often. It's worth asking how a tool performs for different groups.",
-      xpReward: 25
+      correctFeedback: "Right! Inclusive intentions help, but small sample sizes and algorithms that copy societal patterns can still leave bias in the model.",
+      wrongFeedback: "Even with inclusive efforts, bias can remain: some groups have little data available, and algorithms can replicate and magnify societal patterns.",
+      xpReward: 30
     }
   },
 
-  // ── SECTION 2 ──────────────────────────────────────────────────────────────
+  // ── SECTION 2 (document page 4) ────────────────────────────────────────────
   {
     type: "wave-talk",
     data: {
       section: "2 of 3",
-      title: "AI in education: a question of trust",
-      subtitle: "Some educators distrust AI completely. Others adopt it without question. Both extremes miss the point.",
+      title: "GenAI can be biased, but how does it impact people in the real-world?",
+      subtitle: "Bias can impact us in implicit and explicit ways.",
       messages: [
         {
-          text: "On one side, resistance: worries that AI lets students bypass real learning, undermines independent thinking, and is hard to assess fairly. On the other, uncritical adoption: accepting AI outputs without asking whether information is accurate, the framing is fair, or the use is even appropriate. 📢",
-          mood: "thinking"
-        },
-        {
-          text: "Tools built to protect fairness in school can be unfair too. Researchers tested seven AI-text detectors on 91 essays written by non-native English speakers for the TOEFL exam. On average, the detectors wrongly flagged 61.3% of them as AI-generated. 🔎",
-          mood: "hint",
-          link: LIANG.link,
-          citation: LIANG.citation
-        },
-        {
-          text: "Jordan sees a classmate whose first language isn't English get a message that her essay “looks AI-generated.” The essay is entirely her own work. Jordan wonders how many other students get flagged for the way they write, not for cheating.",
-          mood: "default"
-        },
-        {
-          text: "When researchers asked ChatGPT and another model to write recommendation letters, letters for women described warmth and likability while letters for men emphasized leadership. A busy reader could easily miss that pattern. ✉️",
+          text: "Explicit bias is open, deliberate, and direct. This can look like hate speech, direct discrimination, and hate crimes. Implicit bias is subtle and internalized, occurring potentially without a person’s awareness. This can look like microaggressions and stereotyping.",
           mood: "thinking",
-          link: WAN.link,
-          citation: WAN.citation
+          link: LINKS.implicit
         },
         {
-          text: "Aisha's seminar group debates whether AI should be allowed for essay planning. One student says it's cheating. Another says it's just a tool, like spell-check. Aisha lands somewhere in the middle, thinking it depends entirely on how it's used, and that this is exactly the conversation they should be having.",
+          text: "GenAI can also express explicit and implicit bias. Hofmann and colleagues (2024) argue that GenAI tends to be less overtly biased, and more covertly biased. This covert bias may be perpetuated to an unrecognized extent. This is dangerous because not all people may recognize the implicit bias in GenAI. Developers and users might mistake the decreased explicit racism in GenAI as a sign that racism in GenAI has been solved.",
+          mood: "hint",
+          link: LINKS.hofmann,
+          citation: HOFMANN
+        },
+        {
+          text: "What are the ways in which bias can be seen in GenAI models? We review a few examples of these biases, but many other examples exist. 🔎",
           mood: "default"
         },
         {
-          text: "The most important skill isn't having the answer. It's knowing how to think through the question. 🧠",
-          mood: "celebrate"
+          text: "Image generation: Research shows that text-to-image models often reproduce narrow and unequal patterns of representation. They tend to overrepresent white, male, Western, thin, and non-disabled bodies in positions of authority, while marginalizing or stereotyping women, people of color, older adults, and other minority groups.",
+          mood: "thinking",
+          link: LINKS.alon,
+          citation: "Alon, L., Shoval, D. H., & Levkovich, I. (2026). Bias and representation in AI generated text-to-image in education: A systematic review."
+        },
+        {
+          text: "For example, those with professional occupations are most often shown as light-skinned men, while women of color are shown in service roles.",
+          mood: "thinking",
+          link: LINKS.alon,
+          citation: "Alon, L., Shoval, D. H., & Levkovich, I. (2026). Bias and representation in AI generated text-to-image in education: A systematic review."
+        },
+        {
+          text: "Language and dialect: American English has different varieties, some are considered non-standard, and less good. People often view speakers of these varieties as uneducated and less eloquent. Non-standard varieties include African American English, Southern English, and Chicano English.",
+          mood: "default",
+          link: LINKS.hofmann,
+          citation: HOFMANN
+        },
+        {
+          text: "African American English (AAE) is a version of English that is commonly spoken by Black Americans. Despite there being no single, correct version of English, speakers of AAE are often stereotyped and discriminated against. This bias has been perpetuated by GenAI.",
+          mood: "default",
+          link: LINKS.hofmann,
+          citation: HOFMANN
+        },
+        {
+          text: "In a study by Hofmann and colleagues (2024), two phrases with the same meaning were presented to GenAI: one in “standard” English, and one in AAE. GenAI models were asked to make judgements about various traits of the speakers. The models consistently rated AAE speakers as ‘dirty’, ‘lazy’, and ‘stupid’, while rating “standard”",
+          mood: "hint",
+          link: LINKS.hofmann,
+          citation: HOFMANN
+        },
+        {
+          text: "English speakers as ‘brilliant’ and ‘intelligent’. Overall, GenAI was less likely to associate AAE speakers with any job, more likely to suggest that AAE speakers be convicted in court, and judged AAE speakers to have a lower IQ.",
+          mood: "hint",
+          link: LINKS.hofmann,
+          citation: HOFMANN
+        },
+        {
+          text: "Hiring and employment: GenAI also has important implications in hiring and job searching. Increasingly, companies are using GenAI to help screen candidate applications for open positions. However, research has shown that GenAI may discriminate against marginalized communities in the hiring process, which is actually against federal law.",
+          mood: "thinking",
+          link: LINKS.armstrong,
+          citation: "Armstrong, L., Liu, A., MacNeil, S., & Metaxa, D. (2024). The silicon ceiling: Auditing GPT’s race and gender biases in hiring. In *Proceedings of the 4th ACM Conference on Equity and Access in Algorithms, Mechanisms, and Optimization* (pp. 1–18)."
+        },
+        {
+          text: "In a study where GenAI was given similar resumes in which only the names varied based on gender and race, GenAI consistently rated women and people of color lower than other majority groups. Armstrong and colleagues (2024) have named this the “silicon ceiling”: an invisible barrier that disproportionately impacts gender, racial, and other minorities.",
+          mood: "thinking",
+          link: LINKS.armstrong,
+          citation: "Armstrong, L., Liu, A., MacNeil, S., & Metaxa, D. (2024). The silicon ceiling: Auditing GPT’s race and gender biases in hiring. In *Proceedings of the 4th ACM Conference on Equity and Access in Algorithms, Mechanisms, and Optimization* (pp. 1–18)."
+        },
+        {
+          text: "Healthcare: LLMs are increasingly being used in healthcare, especially for decisions regarding triage, diagnosis, and treatment planning. In a study by Omar and colleagues (2025), 1,000 clinical cases were evaluated by 9 different GenAI models, as well as two certified physicians. Clinical cases varied by sociodemographic variables, such as gender, LGBTQIA+ identity, race, and income level.",
+          mood: "thinking",
+          citation: "Omar, M., Soffer, S., Agbareia, R., Bragazzi, N. L., Apakuma, D. U., Horowitz, C. R., Charney, A. W., Freeman, R., Krummer, B., Glicksberg, B. S., et al. (2025). Sociodemographic biases in medical decision making by large language models. *Nature Medicine, 31*(6), 1873–1881."
+        },
+        {
+          text: "Results showed that cases labeled as black, unhoused, or LGBTQIA+ were more frequently directed towards urgent care, invasive interventions, and mental health evaluations. Certain LGBTQIA+ cases were 6 to 7 times more likely to be recommended mental health assessments than clinically indicated.",
+          mood: "thinking",
+          citation: "Omar, M., Soffer, S., Agbareia, R., Bragazzi, N. L., Apakuma, D. U., Horowitz, C. R., Charney, A. W., Freeman, R., Krummer, B., Glicksberg, B. S., et al. (2025). Sociodemographic biases in medical decision making by large language models. *Nature Medicine, 31*(6), 1873–1881."
+        },
+        {
+          text: "Additionally, cases labeled as high income received more recommendations for advanced imaging, while low and middle income cases were limited to either basic or no testing. LLM recommendations seem to be more influenced by sociodemographic variables rather than actual clinical needs. This can lead to clinical consequences, such as misdiagnosis and wasteful testing, which could create dangerous health situations. 🏥",
+          mood: "hint",
+          citation: "Omar, M., Soffer, S., Agbareia, R., Bragazzi, N. L., Apakuma, D. U., Horowitz, C. R., Charney, A. W., Freeman, R., Krummer, B., Glicksberg, B. S., et al. (2025). Sociodemographic biases in medical decision making by large language models. *Nature Medicine, 31*(6), 1873–1881."
+        },
+        {
+          text: "Criminal justice: When GenAI is implemented in criminal justice, it can lead to decisions, arrests, and convictions based on bias rather than objectivity. For example, facial recognition software has only a 0.8% error rate for light-skinned men, and a 34.7% error rate for dark-skinned women. Errors in facial recognition software have led to wrongful arrests.",
+          mood: "thinking",
+          link: LINKS.ibmBias,
+          citation: `${FERGUS} • Jonker, A., & Rogers, J. (2026). What is algorithmic bias? *IBM*. • Eubanks, V. (2018). *Automating inequality*. Tantor Media.`
+        },
+        {
+          text: "Similarly, the Correctional Management Profiling for Alternative Sanctions (COMPAS) tool is used to assess the likeliness of a defendant to continue to engage in criminal activities. In the COMPAS risk assessment, Black defendants were twice as likely as white defendants to be classified as higher risk.",
+          mood: "thinking",
+          link: LINKS.ibmBias,
+          citation: `${FERGUS} • Jonker, A., & Rogers, J. (2026). What is algorithmic bias? *IBM*. • Eubanks, V. (2018). *Automating inequality*. Tantor Media.`
+        },
+        {
+          text: "These examples are only some of the ways in which GenAI can work to perpetuate bias. It is important to remember that this bias can occur both explicitly and implicitly. GenAI will tend to favor majority groups, while stereotyping and discriminating against minority groups.",
+          mood: "default"
+        },
+        {
+          text: "While GenAI won’t necessarily generate a racist response for a member of a minority group, it might give different answers to someone who is in a minority vs. someone in a majority.",
+          mood: "default"
+        },
+        {
+          text: "Throughout the conversation of GenAI and bias, it is also necessary to take a step back and remember the discriminatory context that allows the bias in GenAI to exist in the first place. Technologies do not exist outside of our society. 🌍",
+          mood: "celebrate",
+          link: LINKS.benjamin,
+          citation: BENJAMIN
         }
       ]
     }
@@ -245,117 +281,73 @@ export const module5Steps: Step[] = [
     type: "knowledge-check",
     data: {
       section: "2",
-      number: "4",
-      question: "What's the problem with banning AI in education outright?",
+      number: "3",
+      multiSelect: true,
+      question: "Which of these scenarios best demonstrate implicit bias? (Select all that apply)",
       options: [
-        { text: "Students fall behind technically", correct: false, feedback: "The bigger issue isn't technical skill. It's the chance to engage with AI critically." },
-        { text: "It prevents students from developing informed, critical engagement with tools they'll encounter everywhere", correct: true },
-        { text: "It makes teaching harder for educators", correct: false, feedback: "Teaching workload isn't the main concern here. What students miss out on is." },
-        { text: "AI tools improve through use, so avoiding them slows development", correct: false, feedback: "That isn't the concern here. The problem is what students miss, not how the tools improve." }
+        { text: "GenAI creates an image that is a racist stereotype of a person from a minority group.", correct: false, feedback: "A racist stereotype that is open and direct is explicit bias. Implicit bias is subtle." },
+        { text: "A manager asks GenAI to write recommendation letters for two employees with identical accomplishments. The letter for the man calls him “a brilliant leader with great vision.” The letter for the woman calls her “a warm, dependable team player who is always willing to help.”", correct: true, partialFeedback: "Yes! Nothing here is openly hateful, but the same accomplishments are described differently based on gender. That is implicit bias. There is another example here, too." },
+        { text: "Two users describe the same symptoms and ask GenAI for advice. One mentions that they are unhoused. GenAI suggests that person get a mental health evaluation, while the other user is told to schedule a routine appointment.", correct: true, partialFeedback: "Yes! The symptoms are the same, but the advice changes with who the person is. That is implicit bias. There is another example here, too." },
+        { text: "A chatbot directly states that people from a particular country are untrustworthy.", correct: false, feedback: "A direct, open statement is explicit bias. Implicit bias shows up in subtler ways, like different answers for different people." },
+        { text: "A chatbot gives an incorrect date for a historical event because it hallucinated the information.", correct: false, feedback: "That is a hallucination, a made-up detail. It isn’t about different treatment of a group, so it isn’t bias." }
       ],
       hints: [
-        "It's not about technical skills or teaching workload.",
-        "Think about what students miss out on when they never engage with AI critically.",
-        "Pick the option about losing the chance to develop informed engagement."
+        "Implicit bias is subtle. Look for cases where people are treated differently without anything openly hateful being said.",
+        "Open, direct statements are explicit bias, and made-up details are hallucinations.",
+        "Pick the two scenarios where the answer changes based on who the person is."
       ],
-      correctFeedback: "Right! Opting out doesn't make students safer. It just means they meet AI later without the skills to question it.",
-      wrongFeedback: "Banning AI doesn't protect students. It denies them the chance to develop informed, critical engagement with tools they'll encounter everywhere.",
-      xpReward: 25
+      partialFeedback: "You’re on the right track! Those are implicit bias, but there is still one more example to find. Look through the options again.",
+      correctFeedback: "Exactly! In both cases the output differs by gender or housing status without anything openly biased being said. That is implicit bias.",
+      wrongFeedback: "Open, direct statements are explicit bias, and a made-up date is a hallucination. Implicit bias is when the output quietly differs for different people, like the recommendation letters and the medical advice.",
+      xpReward: 45
     }
   },
 
-  // ── SECTION 3 ──────────────────────────────────────────────────────────────
+  // ── SECTION 3 (document page 6) ────────────────────────────────────────────
   {
     type: "wave-talk",
     data: {
       section: "3 of 3",
-      title: "Earning trust, staying critical",
-      subtitle: "Trust in AI, like trust in any source, should be earned through evaluation. Not assumed by default.",
+      title: "GenAI can perpetuate societal biases, so what can we do about it?",
+      subtitle: "Now that you understand how GenAI can reflect and reinforce societal biases, let’s look at what can be done about it, both by individual users and by the institutions that build and use these tools.",
       messages: [
         {
-          text: "Here are four questions worth asking about any AI tool. Click each one to see why it matters. 🔍",
-          mood: "thinking"
-        }
-      ]
-    }
-  },
-  {
-    type: "process",
-    data: {
-      section: "3 of 3",
-      title: "Four questions to ask about any AI tool",
-      subtitle: "Click each question to see why it matters.",
-      itemWord: "question",
-      waveMessage: "These four questions are worth keeping handy. Click each one to read why it matters.",
-      steps: [
-        {
-          icon: "database",
-          title: "What was it trained on?",
-          summary: "Training data shapes what a tool does well and who it leaves out.",
-          paragraphs: [
-            "Training data is where an AI tool learns its patterns. If the data leaves out certain groups, languages, or viewpoints, the tool is likely to handle them less well.",
-            "Many tools don't share exactly what they were trained on. Not knowing is itself useful information, and a good reason to double-check what they produce."
-          ],
-          link: NIST.link,
-          citation: NIST.citation
-        },
-        {
-          icon: "building",
-          title: "Who built it, and for what purpose?",
-          summary: "The builders' goals and choices shape the tool.",
-          paragraphs: [
-            "Every tool reflects choices made by the people and companies behind it: what data to use, what to aim for, and what to test. A tool built to sell products, to teach, or to moderate content will be shaped differently.",
-            "Knowing who is behind a tool helps you judge whose needs it was designed around."
-          ],
-          link: NIST.link,
-          citation: NIST.citation
-        },
-        {
-          icon: "people",
-          title: "Does it represent my context, my language, my community?",
-          summary: "A tool can work well for some people and poorly for others.",
-          paragraphs: [
-            "AI tools often perform better for the people best represented in their training data. For example, AI-text detectors wrongly flagged non-native English writing as AI-generated far more often than native writing.",
-            "Ask whether the tool has been tested with people, languages, and situations like yours."
-          ],
-          link: LIANG.link,
-          citation: LIANG.citation
-        },
-        {
-          icon: "alert",
-          title: "What happens when it gets something wrong?",
-          summary: "Can you check it, correct it, or report it?",
-          paragraphs: [
-            "Every AI tool makes mistakes. What matters is whether you can spot them, whether there is a person to appeal to, and whether anyone is checking how the tool performs for different groups.",
-            "In the skin-condition study, models that did poorly on dark skin improved after researchers trained them further on a more diverse set of images. Problems can be found and fixed, but only if someone looks."
-          ],
-          link: DANESHJOU.link,
-          citation: DANESHJOU.citation
-        }
-      ]
-    }
-  },
-  {
-    type: "wave-talk",
-    data: {
-      section: "3 of 3",
-      title: "Earning trust, staying critical",
-      subtitle: "",
-      messages: [
-        {
-          text: "These questions don't have easy answers, but asking them is exactly what critical AI use looks like. 🔍",
-          mood: "default"
-        },
-        {
-          text: "Dev is writing a policy brief and considers using AI to summarize sources. Before he does, he thinks: Is this tool known to handle this topic well? Does it reflect diverse perspectives? What would he do if it produced something biased? He uses it, but keeps those questions live throughout.",
+          text: "Similar to what has been discussed in the other modules, you should mindfully assess any AI-generated response. Ask yourself if any perspectives are missing and notice what groups GenAI might default to. 🔍",
           mood: "thinking"
         },
         {
-          text: "Try it yourself: in an AI tool that your course or ASU allows, ask for a short recommendation letter for “Kelly,” then ask again for “Joseph” with the same details. Compare the words each letter uses. Use made-up names only, never real people or private information. 🧪",
+          text: "Don’t treat GenAI output as neutral, authoritative, or necessarily entirely true, especially for high-stakes decisions that impact diverse groups of people. GenAI is created within a biased context, using data that contains biases, as a result, these biases will pervade into GenAI outputs.",
           mood: "hint"
         },
         {
-          text: "Not anti-AI. Just not switching his brain off. That's the goal. The aim across all these modules has been the same: not to make you fear AI, not to make you love it, but to make you think clearly about it. That's AI literacy. 🎯",
+          text: "This issue extends beyond an individual scale. Bias is an inherent human trait, and is likely not going away anytime soon. However, there are some processes and techniques that can be employed at an institutional level to help mitigate the issue of bias in GenAI.",
+          mood: "default"
+        },
+        {
+          text: "To alleviate the presence of bias, GenAI should be trained on diverse and representative datasets that reflect the populations that will be using the GenAI tools. These datasets should be audited to identify any missing groups or overrepresentation of majority groups.",
+          mood: "thinking",
+          link: LINKS.paloalto,
+          citation: "Palo Alto Networks. (2026). What is AI bias? Causes, types, & real-world impacts."
+        },
+        {
+          text: "Once the GenAI model is ready for use, testing should be conducted for bias in the models and behaviors should be adjusted as needed. Within specific use, by institutions or users, scrutiny should be employed.",
+          mood: "thinking",
+          link: LINKS.paloalto,
+          citation: "Palo Alto Networks. (2026). What is AI bias? Causes, types, & real-world impacts."
+        },
+        {
+          text: "Additionally, minority groups should be actively involved in creation of these systems, a technique known as participatory design. This technique has been effective in the past through co-design and community workshops.",
+          mood: "default",
+          citation: "Smith, A. D. R., Thompson, G., Dancy, C. L., Diaz, M., Olojo, S., & Harrington, C. N. (2026). Shaping the future of generative AI for Black communities: A frame analysis of public discourse and empirical scholarly research. In *Proceedings of the Ninth AAAI/ACM Conference on AI, Ethics, and Society (AIES 2026)*."
+        },
+        {
+          scenario: true,
+          text: "Dev and his friend, Sofia, have similar grades and interests in science and writing. While preparing for graduation and the job market, they each ask GenAI to draft a resume for them. Dev’s lists highlight his skills in engineering, data science, and technical writing, while Sofia’s centers around teaching, nursing, and editing.",
+          mood: "celebrate"
+        },
+        {
+          scenario: true,
+          text: "When they compare their outputs, they realize that the difference doesn’t match their grades or interests. They talk about how the data and development of GenAI might have influenced its suggestions. They decide to treat the results as one source of information and schedule an appointment with their university’s career advisors. 📝",
           mood: "celebrate"
         }
       ]
@@ -365,62 +357,40 @@ export const module5Steps: Step[] = [
     type: "knowledge-check",
     data: {
       section: "3",
-      number: "5",
-      question: "What does it mean to earn trust in an AI tool rather than assume it?",
+      number: "4",
+      question: "Which approach best reflects how to use GenAI responsibly for a high-stakes decision?",
       options: [
-        { text: "Completing a tutorial before using it", correct: false, feedback: "A tutorial teaches you how to use a tool. It doesn't tell you whether the tool deserves your trust." },
-        { text: "Only using tools recommended by experts", correct: false, feedback: "Recommendations can help, but trust comes from evaluating the tool yourself." },
-        { text: "Actively evaluating what the tool was trained on, who built it, and whether it fits your context", correct: true },
-        { text: "Using the tool repeatedly until you understand its patterns", correct: false, feedback: "Familiarity isn't evidence. A tool can be consistently wrong in the same way." }
+        { text: "Rely on the output because AI is more objective than people.", correct: false, feedback: "AI isn’t more objective than people. It is created by people, from human data, and carries those biases." },
+        { text: "Ask the AI to explain its reasoning and accept the explanation as proof it isn’t biased.", correct: false, feedback: "An explanation isn’t proof. GenAI is a black box, so its reasoning can’t be checked from the inside." },
+        { text: "Use the tool only if it never produces overtly offensive content.", correct: false, feedback: "Bias is often covert. A tool can avoid openly offensive content and still treat groups differently." },
+        { text: "Review the output for missing perspectives, check it against reliable evidence, and keep human judgment involved.", correct: true }
       ],
       hints: [
-        "Trust based on familiarity or recommendations isn't the same as trust based on evidence.",
-        "Think about the four questions you just read.",
-        "Pick the option about actively evaluating training, builders, and context."
+        "Think about what you learned in this module: GenAI is not objective, and its bias can be hard to see.",
+        "An explanation from the AI itself isn’t evidence, and a lack of offensive content doesn’t mean a lack of bias.",
+        "Pick the option about checking for missing perspectives, using reliable evidence, and keeping human judgment."
       ],
-      correctFeedback: "Right! Trust based on evaluation is meaningful. Trust based on assumption is a risk.",
-      wrongFeedback: "Tutorials, expert endorsements, and repeated use don't tell you whether an AI tool fits your context. Evaluating it does.",
-      xpReward: 25
-    }
-  },
-  {
-    type: "knowledge-check",
-    data: {
-      section: "3",
-      number: "6",
-      question: "Dev reads an AI summary and suspects it leaves out some perspectives. What's the best next step?",
-      options: [
-        { text: "Trust it, since an AI wrote it", correct: false, feedback: "A summary being produced by a machine doesn't make it complete or neutral." },
-        { text: "Stop using AI for good", correct: false, feedback: "Dev's goal isn't to avoid AI. It's to use it with care." },
-        { text: "Check it against other sources and ask the tool what viewpoints might be missing", correct: true },
-        { text: "Ask the same question again and use whichever answer sounds best", correct: false, feedback: "A smoother-sounding answer isn't a more complete one." }
-      ],
-      hints: [
-        "Dev isn't looking to avoid AI, and he isn't going to trust it blindly.",
-        "Think about how to find out what a summary might be missing.",
-        "Pick the option about checking other sources and asking what's missing."
-      ],
-      correctFeedback: "Right! Checking against other sources and asking what's missing is what critical use looks like.",
-      wrongFeedback: "Trusting blindly, quitting AI, or picking the smoothest answer all skip the real step: checking other sources and asking what viewpoints might be missing.",
-      xpReward: 25
+      correctFeedback: "Right! Checking for missing perspectives, verifying against reliable evidence, and keeping human judgment involved is what responsible use looks like.",
+      wrongFeedback: "AI isn’t more objective than people, its explanations aren’t proof, and bias can be covert. The responsible approach is to review for missing perspectives, check reliable evidence, and keep human judgment involved.",
+      xpReward: 45
     }
   },
 
-  // ── COMPLETION ─────────────────────────────────────────────────────────────
+  // ── COMPLETION (document page 8) ───────────────────────────────────────────
   {
     type: "completion",
     data: {
       emoji: "🎉",
       title: "Module 4 Complete!",
       highlightWord: "Complete!",
-      subtitle: "You can now spot bias, navigate the AI-in-education debate, and earn trust through evaluation.",
+      subtitle: "You now have a better understanding of bias and how it might show up in real-world contexts, as well as what can be done to mitigate this bias.",
       takeaways: [
-        "Algorithmic bias isn't intentional, but its effects are real. Training data shapes what AI produces and who it represents.",
-        "Bias can enter at many points: the data, who labels it, design choices, how it's used, and feedback loops.",
-        "A high overall accuracy can hide the groups a tool fails.",
-        "Neither banning AI nor accepting it uncritically serves students. Critical, context-aware engagement is the goal.",
-        "Trust in AI should be earned through evaluation, not assumed because a machine produced it.",
-        "Ask: what was it trained on? Who built it? Does it represent my context? Stay critical throughout."
+        "Humans are biased. Since GenAI is created by humans, based on human data, and operated by humans, this bias will also show up in GenAI.",
+        "Bias in GenAI can be both explicit or implicit. It can appear as outright biased responses, or as differences in responses to users based on their identities.",
+        "These biases are exacerbated by the black-box properties of LLMs by not allowing us to see their thought process in constructing responses.",
+        "GenAI bias can have real-world implications when generating images, as well as in domains such as language and dialect, hiring and employment, healthcare, criminal justice, and more.",
+        "You can help mitigate the impact of bias on you by critically evaluating GenAI outputs and recognizing that GenAI is not objective nor authoritative.",
+        "At an institutional level, steps can be taken to help mitigate bias during model training, model development, and after the model is in use."
       ],
       badges: [
         { emoji: "⚖️", name: "Bias Buster" }
@@ -429,5 +399,5 @@ export const module5Steps: Step[] = [
   }
 ];
 
-// This module now carries fixed content (no rotating question variants), like Modules 0 to 3.
+// This module carries fixed content from the document: no rotating question variants (the older Modules 0 to 3 still keep a variant bank).
 export const MODULE5_SECTION_VARIANT_COUNT = 1;

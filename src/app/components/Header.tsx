@@ -63,7 +63,7 @@ export function Header() {
               }
             >
               <Map size={18} />
-              <span className="hidden sm:inline">Your Path</span>
+              <span className="hidden sm:inline">Journey Map</span>
             </Link>
 
             <Link

@@ -7,13 +7,23 @@
 // AI-generated image of the city (use the same positions, or adjust x/y below to match the new picture).
 
 /** The picture of the city. Set to null to use the drawn scene instead. */
-import cityImage from "../assets/argonia-world.jpg";
+import welcomePicture from "../assets/argonia-opening.webp";
 import queenPortrait from "../assets/queen-portrait.jpg";
 import tourVideo from "../assets/argonia-tour.mp4";
 import tourVideoMeditation from "../assets/argonia-tour-meditation.mp4";
 import tourPoster from "../assets/argonia-tour-poster.jpg";
 
-export const CITY_BACKGROUND_IMAGE: string | null = cityImage;
+/** The first screen of Explore the City: a view of the kingdom with a short welcome, before the player starts exploring. */
+export const CITY_WELCOME = {
+  image: welcomePicture,
+  alt: "Argonia: a castle on a hill above a village, with a winding road up to its gate, a market, a stone bridge over a river, a windmill and a water wheel, and a farmer in a wheat field",
+  title: "Welcome to Argonia",
+  text: "Argonia is a faraway kingdom, ruled by a beloved king and queen. The people of the kingdom believe that if they work hard and are good, they will live happy and fulfilling lives.",
+  button: "Start exploring the city",
+};
+
+/** The picture the city is explored on: the watercolour view of Argonia, the same picture as the welcome slide. It is 16:9. */
+export const CITY_BACKGROUND_IMAGE: string | null = welcomePicture;
 
 /** The game has no video: the picture is a still image. (To bring the looping video back, import "../assets/argonia-city.mp4" and set it here.) */
 export const CITY_BACKGROUND_VIDEO: string | null = null;
@@ -67,16 +77,16 @@ export const CITY_TOUR: { poster: string; versions: TourVersion[]; chapters: Arr
 
 /** Hotspot positions (percent of the picture) for CITY_BACKGROUND_IMAGE. The x/y on each spot below are for the drawn scene. */
 export const IMAGE_SPOT_POSITIONS: Record<string, { x: number; y: number }> = {
-  "palace": { x: 30, y: 14 }, // the queen on the palace balcony
-  "pigeon-loft": { x: 6, y: 36 },
-  "eastgate": { x: 85, y: 62 },
-  "north-rider": { x: 30.5, y: 69 },
-  "rumor-board": { x: 10, y: 71 },
-  "workshop": { x: 58, y: 62 }, // the mill by the waterfall
-  "university": { x: 24, y: 32 }, // the clock tower, with the professor sitting beside it
-  "market": { x: 63, y: 84 },
-  "scribes-hall": { x: 62.5, y: 44 },
-  "lake": { x: 74, y: 38 },
+  "palace": { x: 67.6, y: 14 }, // the castle keep, high on the hill
+  "pigeon-loft": { x: 50.5, y: 58 }, // the tower among the village roofs
+  "eastgate": { x: 70.6, y: 27 }, // the castle gate at the top of the winding road
+  "north-rider": { x: 13.8, y: 85 }, // the traveller in the brown hooded cloak
+  "rumor-board": { x: 11.4, y: 37 }, // the banner post by the road
+  "workshop": { x: 84.3, y: 75.5 }, // the water wheel at the mill
+  "university": { x: 40.7, y: 85 }, // the scholar reading on the wall
+  "market": { x: 7.8, y: 64 }, // the striped market stall
+  "scribes-hall": { x: 28, y: 63 }, // the big stone house in the village
+  "lake": { x: 60, y: 90 }, // the river under the bridge
 };
 
 export interface CityQuestionOption { text: string; good: boolean; feedback: string }
@@ -114,7 +124,7 @@ export const CITY_SPOTS: CitySpot[] = [
     x: 50,
     y: 17.5,
     moduleNumber: 1,
-    module: "What is Generative AI, really?",
+    module: "What is GenAI?",
     portrait: { src: queenPortrait, alt: "The queen of Argonia in a burgundy velvet gown and jewelled crown" },
     story:
       "High above the clouds, the palace doors are closing to the people. Somewhere inside, the queen waits for you. The king's codex vanished along with him, but yours is in your bag, ready to write.",

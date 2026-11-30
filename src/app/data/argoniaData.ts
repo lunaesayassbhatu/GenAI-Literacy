@@ -60,7 +60,7 @@ export const ARGONIA_LEVELS: ArgoniaLevel[] = [
   // ── LEVEL 1 · Module 1 ─────────────────────────────────────────────────────
   {
     id: "queens-lesson",
-    module: "What is Generative AI, really?",
+    module: "What is GenAI?",
     moduleNumber: 1,
     place: "The Palace Gate",
     title: "The Queen's Lesson",

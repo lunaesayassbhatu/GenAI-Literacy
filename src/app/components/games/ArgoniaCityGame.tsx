@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Eye, EyeOff, Search, X, ScrollText } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Search, X, ScrollText } from "lucide-react";
 import { GameHeader } from "./GameHeader";
 import { ArgoniaCityScene } from "./ArgoniaCityScene";
 import { ArgoniaPortrait } from "./ArgoniaPortrait";
@@ -12,6 +12,7 @@ import { addXP } from "../../utils/userData";
 import { moduleNumberForTrial } from "../../utils/modulesData";
 import {
   CITY_BACKGROUND_IMAGE,
+  CITY_WELCOME,
   CITY_BACKGROUND_VIDEO,
   CITY_TOUR,
   CITY_ANIMATED_OVERLAY,
@@ -124,6 +125,7 @@ function SpotPanel({
 }
 
 export function ArgoniaCityGame() {
+  const [welcomed, setWelcomed] = useState(false);
   const [progress, setProgress] = useState(loadCityProgress);
   const [openId, setOpenId] = useState<string | null>(null);
   const [picks, setPicks] = useState<Record<string, number>>({});
@@ -181,6 +183,29 @@ export function ArgoniaCityGame() {
     }
   }
 
+  // The first screen: a view of the kingdom and a short welcome, before the city itself.
+  if (!welcomed) {
+    const w = CITY_WELCOME;
+    return (
+      <div className="min-h-screen" style={{ background: "linear-gradient(180deg, #120a1f 0%, #1b0f2e 60%, #1A0A0F 100%)" }}>
+        <GameHeader title="Explore the City" subtitle="Argonia" />
+        <main className="max-w-4xl mx-auto px-4 py-6 pb-16" style={{ animation: "cityWelcome 0.5s ease both" }}>
+          <div className="relative w-full overflow-hidden rounded-2xl shadow-2xl" style={{ aspectRatio: "16 / 9", border: `2px solid ${GOLD}`, backgroundColor: "#1b0f2e" }}>
+            <img src={w.image} alt={w.alt} className="absolute inset-0 w-full h-full select-none" style={{ objectFit: "cover" }} draggable={false} />
+          </div>
+          <div className="mt-5 rounded-3xl p-6 shadow-2xl text-center" style={{ backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(139,92,246,0.35)" }}>
+            <h2 className="text-2xl font-bold mb-3" style={{ color: GOLD }}>{w.title}</h2>
+            <p className="max-w-2xl mx-auto mb-5" style={{ color: "rgba(255,255,255,0.88)", fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.6 }}>{w.text}</p>
+            <button onClick={() => setWelcomed(true)} className="px-8 py-3 rounded-xl font-bold hover:scale-105 transition-transform" style={{ backgroundColor: GOLD, color: "#0D0508" }}>
+              {w.button}
+            </button>
+          </div>
+        </main>
+        <style>{`@keyframes cityWelcome { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }`}</style>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen" style={{ background: "linear-gradient(180deg, #120a1f 0%, #1b0f2e 60%, #1A0A0F 100%)" }}>
       <GameHeader title="Explore the City" subtitle="Argonia" />
@@ -196,7 +221,7 @@ export function ArgoniaCityGame() {
                   : "Click the places, people and objects in the picture to explore."}
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold" style={{ backgroundColor: "rgba(255,198,39,0.15)", color: GOLD, border: "1px solid rgba(255,198,39,0.4)" }}>
               <Search size={16} /> {found} of {total} found
             </div>
@@ -217,13 +242,16 @@ export function ArgoniaCityGame() {
                 {showAll ? <EyeOff size={16} /> : <Eye size={16} />} {showAll ? "Hide hotspots" : "Show hotspots"}
               </button>
             )}
-            <Link to="/games/argonia" className="text-sm font-semibold underline" style={{ color: GOLD }}>The quest</Link>
+            {/* the story goes on from the city to The Road Home */}
+            <Link to="/games/argonia/prologue" className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold hover:scale-105 transition-transform" style={{ backgroundColor: GOLD, color: "#0D0508" }}>
+              Next: The Road Home <ArrowRight size={16} />
+            </Link>
           </div>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] items-start">
           {/* the picture */}
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl" style={{ border: `2px solid ${ACCENT}`, aspectRatio: view === "tour" ? "16 / 9" : "3 / 2" }}>
+          <div className="relative rounded-3xl overflow-hidden shadow-2xl" style={{ border: `2px solid ${ACCENT}`, aspectRatio: view === "3d" ? "3 / 2" : "16 / 9" }}>
             {view === "tour" ? (
               <ArgoniaCityTour videoRef={tourRef} version={CITY_TOUR.versions.find((v) => v.id === tourVersion) ?? CITY_TOUR.versions[0]} resumeRef={resumeRef} onTime={setTourTime} />
             ) : view === "3d" ? (
@@ -237,7 +265,7 @@ export function ArgoniaCityGame() {
             ) : CITY_BACKGROUND_IMAGE && CITY_BACKGROUND_VIDEO ? (
               <ArgoniaCityVideo src={CITY_BACKGROUND_VIDEO} poster={CITY_BACKGROUND_IMAGE} onFrame={followVideo} />
             ) : CITY_BACKGROUND_IMAGE ? (
-              <img src={CITY_BACKGROUND_IMAGE} alt="The city of Argonia" className="w-full h-full object-cover block" />
+              <img src={CITY_BACKGROUND_IMAGE} alt={CITY_WELCOME.alt} className="w-full h-full object-cover block" />
             ) : (
               <ArgoniaCityScene />
             )}
@@ -304,6 +332,13 @@ export function ArgoniaCityGame() {
               </div>
             )}
           </div>
+        </div>
+
+        {/* the same way on: at the bottom, so it is in view after reading a spot */}
+        <div className="flex justify-center mt-8 mb-6">
+          <Link to="/games/argonia/prologue" className="flex items-center gap-2 px-8 py-4 rounded-2xl text-lg font-bold hover:scale-105 transition-transform shadow-xl" style={{ backgroundColor: GOLD, color: "#0D0508" }}>
+            Next: The Road Home <ArrowRight size={20} />
+          </Link>
         </div>
       </main>
       <style>{`@keyframes argPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }`}</style>
