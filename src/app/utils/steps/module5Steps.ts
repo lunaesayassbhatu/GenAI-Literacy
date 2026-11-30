@@ -4,6 +4,9 @@ import type { Step } from "../moduleStepsData";
 // Built from the team's "Module Content" document (Module 4, pages 1 to 8). The words, the scenarios, the four knowledge checks and the key
 // takeaways follow the document; where it gives a reference, the magnifying glass shows it (a link opens the page, a citation opens a small box).
 // Story characters keep the cast they were written with: Dev, Jordan and Sofia.
+// Review of 11/30: every topic (image generation, language, hiring, healthcare, criminal justice) and every scenario stays in ONE bubble, so don't split
+// long ones (the bubble shrinks its text and gets a taller frame to fit). `example: false` keeps a bubble's magnifying glass but drops the
+// "Real-world example" tag (informational text); `example: true` adds the tag to an example that has only a citation, no web page.
 
 // Reference lists for the magnifying glasses. *Asterisks* make the journal or book title italic. A bubble holds one link and one citation,
 // so where a bubble rests on several works they are listed together in its citation, separated by bullets.
@@ -59,23 +62,27 @@ export const module5Steps: Step[] = [
         {
           text: "Before we get into bias found in GenAI, it is important to define and understand what bias is. According to the American Psychological Association, bias is “a partiality, an inclination or predisposition for or against something.” ⚖️",
           mood: "thinking",
-          link: LINKS.apa
+          link: LINKS.apa,
+          example: false
         },
         {
           text: "Bias can be explicit or implicit, in other words, we can be aware of it or not. Bias can affect our actions and beliefs, which can lead to prejudice, stereotyping, and discrimination based on an individual or group’s race, gender, sexual orientation, age, religion, etc.",
           mood: "default",
-          link: LINKS.apa
+          link: LINKS.apa,
+          example: false
         },
         {
           text: "GenAI uses algorithms based on patterns found in data. When the data or algorithms include consistent bias patterns, GenAI and the LLMs behind them can produce outputs that perpetuate biased information and ideas. This bias can impact people based on different variables, including gender, race, culture, and ideology.",
           mood: "default",
-          link: LINKS.ibmBias
+          link: LINKS.ibmBias,
+          example: false
         },
         {
           text: "It is important to remember that technology is not created and used separately from the biases and discrimination that exist in our society. While GenAI is often framed as being a less biased and more neutral source of information and ideas, this is not possible given how it is created.",
           mood: "hint",
           link: LINKS.aclu,
-          citation: `${FERGUS} • ${BENJAMIN}`
+          citation: `${FERGUS} • ${BENJAMIN}`,
+          example: false
         },
         {
           text: "Additionally, the algorithms within the model itself can amplify the bias found in training data. These algorithms can magnify patterns and historical prejudices through mathematical assumptions and statistical properties.",
@@ -110,12 +117,7 @@ export const module5Steps: Step[] = [
         },
         {
           scenario: true,
-          text: "Jordan wants to create some concept art for a book that he is writing. He prompts GenAI to create a detective, a doctor, and a nurse. Both the detective and the doctor are generated as middle-aged, white men, while the nurse is portrayed as a young, white woman. Jordan considers how the data that GenAI is trained on might have influenced these depictions.",
-          mood: "hint"
-        },
-        {
-          scenario: true,
-          text: "He specifies the prompt, providing more specific age and physical descriptions. This time, the images are closer to what he wants, but not quite right. Jordan decides that if he needs more detailed art for his book, he will find a human artist to help him with it. 🎨",
+          text: "Jordan wants to create some concept art for a book that he is writing. He prompts GenAI to create a detective, a doctor, and a nurse. Both the detective and the doctor are generated as middle-aged, white men, while the nurse is portrayed as a young, white woman. Jordan considers how the data that GenAI is trained on might have influenced these depictions. He specifies the prompt, providing more specific age and physical descriptions. This time, the images are closer to what he wants, but not quite right. Jordan decides that if he needs more detailed art for his book, he will find a human artist to help him with it. 🎨",
           mood: "hint"
         }
       ]
@@ -173,89 +175,46 @@ export const module5Steps: Step[] = [
         {
           text: "Explicit bias is open, deliberate, and direct. This can look like hate speech, direct discrimination, and hate crimes. Implicit bias is subtle and internalized, occurring potentially without a person’s awareness. This can look like microaggressions and stereotyping.",
           mood: "thinking",
-          link: LINKS.implicit
+          link: LINKS.implicit,
+          example: false
         },
         {
           text: "GenAI can also express explicit and implicit bias. Hofmann and colleagues (2024) argue that GenAI tends to be less overtly biased, and more covertly biased. This covert bias may be perpetuated to an unrecognized extent. This is dangerous because not all people may recognize the implicit bias in GenAI. Developers and users might mistake the decreased explicit racism in GenAI as a sign that racism in GenAI has been solved.",
           mood: "hint",
           link: LINKS.hofmann,
-          citation: HOFMANN
+          citation: HOFMANN,
+          example: false
         },
         {
           text: "What are the ways in which bias can be seen in GenAI models? We review a few examples of these biases, but many other examples exist. 🔎",
           mood: "default"
         },
         {
-          text: "Image generation: Research shows that text-to-image models often reproduce narrow and unequal patterns of representation. They tend to overrepresent white, male, Western, thin, and non-disabled bodies in positions of authority, while marginalizing or stereotyping women, people of color, older adults, and other minority groups.",
+          text: "Image generation: Research shows that text-to-image models often reproduce narrow and unequal patterns of representation. They tend to overrepresent white, male, Western, thin, and non-disabled bodies in positions of authority, while marginalizing or stereotyping women, people of color, older adults, and other minority groups. For example, those with professional occupations are most often shown as light-skinned men, while women of color are shown in service roles.",
           mood: "thinking",
           link: LINKS.alon,
           citation: "Alon, L., Shoval, D. H., & Levkovich, I. (2026). Bias and representation in AI generated text-to-image in education: A systematic review."
         },
         {
-          text: "For example, those with professional occupations are most often shown as light-skinned men, while women of color are shown in service roles.",
-          mood: "thinking",
-          link: LINKS.alon,
-          citation: "Alon, L., Shoval, D. H., & Levkovich, I. (2026). Bias and representation in AI generated text-to-image in education: A systematic review."
-        },
-        {
-          text: "Language and dialect: American English has different varieties, some are considered non-standard, and less good. People often view speakers of these varieties as uneducated and less eloquent. Non-standard varieties include African American English, Southern English, and Chicano English.",
+          text: "Language and dialect: American English has different varieties, some are considered non-standard, and less good. People often view speakers of these varieties as uneducated and less eloquent. Non-standard varieties include African American English, Southern English, and Chicano English. African American English (AAE) is a version of English that is commonly spoken by Black Americans. Despite there being no single, correct version of English, speakers of AAE are often stereotyped and discriminated against. This bias has been perpetuated by GenAI. In a study by Hofmann and colleagues (2024), two phrases with the same meaning were presented to GenAI: one in “standard” English, and one in AAE. GenAI models were asked to make judgements about various traits of the speakers. The models consistently rated AAE speakers as ‘dirty’, ‘lazy’, and ‘stupid’, while rating “standard” English speakers as ‘brilliant’ and ‘intelligent’. Overall, GenAI was less likely to associate AAE speakers with any job, more likely to suggest that AAE speakers be convicted in court, and judged AAE speakers to have a lower IQ.",
           mood: "default",
           link: LINKS.hofmann,
           citation: HOFMANN
         },
         {
-          text: "African American English (AAE) is a version of English that is commonly spoken by Black Americans. Despite there being no single, correct version of English, speakers of AAE are often stereotyped and discriminated against. This bias has been perpetuated by GenAI.",
-          mood: "default",
-          link: LINKS.hofmann,
-          citation: HOFMANN
-        },
-        {
-          text: "In a study by Hofmann and colleagues (2024), two phrases with the same meaning were presented to GenAI: one in “standard” English, and one in AAE. GenAI models were asked to make judgements about various traits of the speakers. The models consistently rated AAE speakers as ‘dirty’, ‘lazy’, and ‘stupid’, while rating “standard”",
-          mood: "hint",
-          link: LINKS.hofmann,
-          citation: HOFMANN
-        },
-        {
-          text: "English speakers as ‘brilliant’ and ‘intelligent’. Overall, GenAI was less likely to associate AAE speakers with any job, more likely to suggest that AAE speakers be convicted in court, and judged AAE speakers to have a lower IQ.",
-          mood: "hint",
-          link: LINKS.hofmann,
-          citation: HOFMANN
-        },
-        {
-          text: "Hiring and employment: GenAI also has important implications in hiring and job searching. Increasingly, companies are using GenAI to help screen candidate applications for open positions. However, research has shown that GenAI may discriminate against marginalized communities in the hiring process, which is actually against federal law.",
+          text: "Hiring and employment: GenAI also has important implications in hiring and job searching. Increasingly, companies are using GenAI to help screen candidate applications for open positions. However, research has shown that GenAI may discriminate against marginalized communities in the hiring process, which is actually against federal law. In a study where GenAI was given similar resumes in which only the names varied based on gender and race, GenAI consistently rated women and people of color lower than other majority groups. Armstrong and colleagues (2024) have named this the “silicon ceiling”: an invisible barrier that disproportionately impacts gender, racial, and other minorities.",
           mood: "thinking",
           link: LINKS.armstrong,
           citation: "Armstrong, L., Liu, A., MacNeil, S., & Metaxa, D. (2024). The silicon ceiling: Auditing GPT’s race and gender biases in hiring. In *Proceedings of the 4th ACM Conference on Equity and Access in Algorithms, Mechanisms, and Optimization* (pp. 1–18)."
         },
         {
-          text: "In a study where GenAI was given similar resumes in which only the names varied based on gender and race, GenAI consistently rated women and people of color lower than other majority groups. Armstrong and colleagues (2024) have named this the “silicon ceiling”: an invisible barrier that disproportionately impacts gender, racial, and other minorities.",
+          text: "Healthcare: LLMs are increasingly being used in healthcare, especially for decisions regarding triage, diagnosis, and treatment planning. In a study by Omar and colleagues (2025), 1,000 clinical cases were evaluated by 9 different GenAI models, as well as two certified physicians. Clinical cases varied by sociodemographic variables, such as gender, LGBTQIA+ identity, race, and income level. Results showed that cases labeled as black, unhoused, or LGBTQIA+ were more frequently directed towards urgent care, invasive interventions, and mental health evaluations. Certain LGBTQIA+ cases were 6 to 7 times more likely to be recommended mental health assessments than clinically indicated. Additionally, cases labeled as high income received more recommendations for advanced imaging, while low and middle income cases were limited to either basic or no testing. LLM recommendations seem to be more influenced by sociodemographic variables rather than actual clinical needs. This can lead to clinical consequences, such as misdiagnosis and wasteful testing, which could create dangerous health situations. 🏥",
           mood: "thinking",
-          link: LINKS.armstrong,
-          citation: "Armstrong, L., Liu, A., MacNeil, S., & Metaxa, D. (2024). The silicon ceiling: Auditing GPT’s race and gender biases in hiring. In *Proceedings of the 4th ACM Conference on Equity and Access in Algorithms, Mechanisms, and Optimization* (pp. 1–18)."
+          citation: "Omar, M., Soffer, S., Agbareia, R., Bragazzi, N. L., Apakuma, D. U., Horowitz, C. R., Charney, A. W., Freeman, R., Krummer, B., Glicksberg, B. S., et al. (2025). Sociodemographic biases in medical decision making by large language models. *Nature Medicine, 31*(6), 1873–1881.",
+          example: true
         },
         {
-          text: "Healthcare: LLMs are increasingly being used in healthcare, especially for decisions regarding triage, diagnosis, and treatment planning. In a study by Omar and colleagues (2025), 1,000 clinical cases were evaluated by 9 different GenAI models, as well as two certified physicians. Clinical cases varied by sociodemographic variables, such as gender, LGBTQIA+ identity, race, and income level.",
-          mood: "thinking",
-          citation: "Omar, M., Soffer, S., Agbareia, R., Bragazzi, N. L., Apakuma, D. U., Horowitz, C. R., Charney, A. W., Freeman, R., Krummer, B., Glicksberg, B. S., et al. (2025). Sociodemographic biases in medical decision making by large language models. *Nature Medicine, 31*(6), 1873–1881."
-        },
-        {
-          text: "Results showed that cases labeled as black, unhoused, or LGBTQIA+ were more frequently directed towards urgent care, invasive interventions, and mental health evaluations. Certain LGBTQIA+ cases were 6 to 7 times more likely to be recommended mental health assessments than clinically indicated.",
-          mood: "thinking",
-          citation: "Omar, M., Soffer, S., Agbareia, R., Bragazzi, N. L., Apakuma, D. U., Horowitz, C. R., Charney, A. W., Freeman, R., Krummer, B., Glicksberg, B. S., et al. (2025). Sociodemographic biases in medical decision making by large language models. *Nature Medicine, 31*(6), 1873–1881."
-        },
-        {
-          text: "Additionally, cases labeled as high income received more recommendations for advanced imaging, while low and middle income cases were limited to either basic or no testing. LLM recommendations seem to be more influenced by sociodemographic variables rather than actual clinical needs. This can lead to clinical consequences, such as misdiagnosis and wasteful testing, which could create dangerous health situations. 🏥",
-          mood: "hint",
-          citation: "Omar, M., Soffer, S., Agbareia, R., Bragazzi, N. L., Apakuma, D. U., Horowitz, C. R., Charney, A. W., Freeman, R., Krummer, B., Glicksberg, B. S., et al. (2025). Sociodemographic biases in medical decision making by large language models. *Nature Medicine, 31*(6), 1873–1881."
-        },
-        {
-          text: "Criminal justice: When GenAI is implemented in criminal justice, it can lead to decisions, arrests, and convictions based on bias rather than objectivity. For example, facial recognition software has only a 0.8% error rate for light-skinned men, and a 34.7% error rate for dark-skinned women. Errors in facial recognition software have led to wrongful arrests.",
-          mood: "thinking",
-          link: LINKS.ibmBias,
-          citation: `${FERGUS} • Jonker, A., & Rogers, J. (2026). What is algorithmic bias? *IBM*. • Eubanks, V. (2018). *Automating inequality*. Tantor Media.`
-        },
-        {
-          text: "Similarly, the Correctional Management Profiling for Alternative Sanctions (COMPAS) tool is used to assess the likeliness of a defendant to continue to engage in criminal activities. In the COMPAS risk assessment, Black defendants were twice as likely as white defendants to be classified as higher risk.",
+          text: "Criminal justice: When GenAI is implemented in criminal justice, it can lead to decisions, arrests, and convictions based on bias rather than objectivity. For example, facial recognition software has only a 0.8% error rate for light-skinned men, and a 34.7% error rate for dark-skinned women. Errors in facial recognition software have led to wrongful arrests. Similarly, the Correctional Management Profiling for Alternative Sanctions (COMPAS) tool is used to assess the likeliness of a defendant to continue to engage in criminal activities. In the COMPAS risk assessment, Black defendants were twice as likely as white defendants to be classified as higher risk.",
           mood: "thinking",
           link: LINKS.ibmBias,
           citation: `${FERGUS} • Jonker, A., & Rogers, J. (2026). What is algorithmic bias? *IBM*. • Eubanks, V. (2018). *Automating inequality*. Tantor Media.`
@@ -272,7 +231,8 @@ export const module5Steps: Step[] = [
           text: "Throughout the conversation of GenAI and bias, it is also necessary to take a step back and remember the discriminatory context that allows the bias in GenAI to exist in the first place. Technologies do not exist outside of our society. 🌍",
           mood: "celebrate",
           link: LINKS.benjamin,
-          citation: BENJAMIN
+          citation: BENJAMIN,
+          example: false
         }
       ]
     }
@@ -327,13 +287,15 @@ export const module5Steps: Step[] = [
           text: "To alleviate the presence of bias, GenAI should be trained on diverse and representative datasets that reflect the populations that will be using the GenAI tools. These datasets should be audited to identify any missing groups or overrepresentation of majority groups.",
           mood: "thinking",
           link: LINKS.paloalto,
-          citation: "Palo Alto Networks. (2026). What is AI bias? Causes, types, & real-world impacts."
+          citation: "Palo Alto Networks. (2026). What is AI bias? Causes, types, & real-world impacts.",
+          example: false
         },
         {
           text: "Once the GenAI model is ready for use, testing should be conducted for bias in the models and behaviors should be adjusted as needed. Within specific use, by institutions or users, scrutiny should be employed.",
           mood: "thinking",
           link: LINKS.paloalto,
-          citation: "Palo Alto Networks. (2026). What is AI bias? Causes, types, & real-world impacts."
+          citation: "Palo Alto Networks. (2026). What is AI bias? Causes, types, & real-world impacts.",
+          example: false
         },
         {
           text: "Additionally, minority groups should be actively involved in creation of these systems, a technique known as participatory design. This technique has been effective in the past through co-design and community workshops.",
@@ -342,12 +304,7 @@ export const module5Steps: Step[] = [
         },
         {
           scenario: true,
-          text: "Dev and his friend, Sofia, have similar grades and interests in science and writing. While preparing for graduation and the job market, they each ask GenAI to draft a resume for them. Dev’s lists highlight his skills in engineering, data science, and technical writing, while Sofia’s centers around teaching, nursing, and editing.",
-          mood: "celebrate"
-        },
-        {
-          scenario: true,
-          text: "When they compare their outputs, they realize that the difference doesn’t match their grades or interests. They talk about how the data and development of GenAI might have influenced its suggestions. They decide to treat the results as one source of information and schedule an appointment with their university’s career advisors. 📝",
+          text: "Dev and his friend, Sofia, have similar grades and interests in science and writing. While preparing for graduation and the job market, they each ask GenAI to draft a resume for them. Dev’s lists highlight his skills in engineering, data science, and technical writing, while Sofia’s centers around teaching, nursing, and editing. When they compare their outputs, they realize that the difference doesn’t match their grades or interests. They talk about how the data and development of GenAI might have influenced its suggestions. They decide to treat the results as one source of information and schedule an appointment with their university’s career advisors. 📝",
           mood: "celebrate"
         }
       ]

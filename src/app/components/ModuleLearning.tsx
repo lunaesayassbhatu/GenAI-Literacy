@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, Zap, ArrowRight, CheckCircle2, X as XIcon } from "lucide-react";
@@ -2303,7 +2303,8 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
   // is violet — none of the characters use it (Aisha pink, Dev teal, Jordan gold).
   const isScenarioWithoutCharacter = !currentStoryCharacter && Boolean(current.scenario);
   // `example: false` marks a bubble whose link is just a source for an explanation: it keeps the magnifying glass but not the real-world-example highlight.
-  const isRealWorldExample = !currentStoryCharacter && !isScenarioWithoutCharacter && Boolean(current.link) && current.example !== false;
+  // `example: true` asks for the highlight on a real-world example that has no web link (only a citation).
+  const isRealWorldExample = !currentStoryCharacter && !isScenarioWithoutCharacter && (current.example === true || (Boolean(current.link) && current.example !== false));
   const EXAMPLE_COLOR = "#9B8CFF";
   const SCENARIO_COLOR = "#FF8A5B";
   const bubbleColor = currentCharacterInfo
@@ -2319,23 +2320,30 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
   const DOLPHIN_COL = "w-28"; // ~112 px
 
   // Long messages shrink their text a little (down to 13px) until they sit inside the bubble instead of spilling over its edges.
-  const textBoxRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const fit = () => {
-      const box = textBoxRef.current;
-      const text = box?.querySelector("p");
-      if (!box || !text) return;
-      let size = 18;
+  // The fit runs from a callback ref, i.e. the moment each message's text box is attached: the box for the next message mounts
+  // after the effect for `msgIndex` has already run, so an effect alone only ever fitted the first message of a page.
+  const textBoxRef = useRef<HTMLDivElement | null>(null);
+  const fitText = useCallback(() => {
+    const box = textBoxRef.current;
+    const text = box?.querySelector("p");
+    if (!box || !text) return;
+    let size = 18;
+    text.style.fontSize = `${size}px`;
+    while (box.scrollHeight > box.clientHeight + 1 && size > 13) {
+      size -= 1;
       text.style.fontSize = `${size}px`;
-      while (box.scrollHeight > box.clientHeight + 1 && size > 13) {
-        size -= 1;
-        text.style.fontSize = `${size}px`;
-      }
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [msgIndex]);
+    }
+  }, []);
+  const setTextBox = useCallback((node: HTMLDivElement | null) => {
+    textBoxRef.current = node;
+    if (node) fitText();
+  }, [fitText]);
+  useLayoutEffect(() => {
+    window.addEventListener("resize", fitText);
+    return () => window.removeEventListener("resize", fitText);
+  }, [fitText]);
+  // A long message (a whole topic or scenario kept in one bubble) gets a taller frame so its text can stay a readable size.
+  const isLongMessage = current.text.length > 560;
 
   const advance = () => {
     if (!isLast) {
@@ -2416,7 +2424,10 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
 
         {/* Active row — dolphin bounces in, bubble fades up smoothly */}
         <AnimatePresence mode="wait">
-          <div key={msgIndex} className="flex items-center gap-4 h-[clamp(240px,36vh,330px)] flex-shrink-0">
+          <div
+            key={msgIndex}
+            className={`flex items-center gap-4 ${isLongMessage ? "h-[clamp(300px,48vh,440px)]" : "h-[clamp(240px,36vh,330px)] flex-shrink-0"}`}
+          >
 
             {/* Wave, drawn as the animal the learner picked */}
             <motion.div
@@ -2455,7 +2466,10 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
                 border: `2px solid ${bubbleColor}`,
                 boxShadow: isHighlighted
                   ? `0 0 32px ${bubbleColor}55`
-                  : `0 0 24px rgba(255,198,39,0.08)`
+                  : `0 0 24px rgba(255,198,39,0.08)`,
+                // The magnifying glass (48px wide) sits 24px inside the bubble's right edge, so keep the
+                // text clear of it: 24px for the overlap plus 20px of breathing room.
+                paddingRight: current.link || current.citation ? 44 : undefined
               }}
             >
               {/* Pointer pointing left toward Wave */}
@@ -2489,7 +2503,7 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
                   🌍 REAL-WORLD EXAMPLE
                 </span>
               )}
-              <div ref={textBoxRef} className="flex items-center gap-4 min-h-0 overflow-y-auto">
+              <div ref={setTextBox} className="flex items-center gap-4 min-h-0 overflow-y-auto">
                 {current.emoji && (
                   <span className="text-5xl flex-shrink-0" aria-hidden>{current.emoji}</span>
                 )}
@@ -2518,7 +2532,7 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
 
         {/* Lower half: same size as the stack above so the frame stays centred; the dots and
             Back/Continue sit right under the frame instead of at the bottom of the screen */}
-        <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 min-h-[72px] flex flex-col">
         {/* Progress dots + back/advance buttons — aligned with bubble column */}
         <div className="flex-shrink-0 flex items-center justify-between pt-3">
           <div className="flex gap-2 items-center" style={{ marginLeft: 'calc(7rem + 1rem)' }}>
