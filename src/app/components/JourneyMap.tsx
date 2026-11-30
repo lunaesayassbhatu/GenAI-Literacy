@@ -18,18 +18,19 @@ import { STUDY } from "../data/argoniaStudy";
 
 // Journey Map: the modules and their matching games, in order, climbing the mountain of Argonia from the palace down to the great lake.
 // Each stop on the mountain is one module with its games and its Argonia story levels. Complete one to unlock the next.
-// On a screen at least 940px wide the mountain fills the page, with the selected stop's card floating over it; on a smaller screen it is a tall
-// picture with the card underneath.
+// The page has the same layout as the others: the title at the top, and the content in a centred container. The mountain is a framed picture of its
+// own, and the selected stop's card is a separate section beside it (never on the picture). On a screen at least 1100px wide the picture is the wide
+// mountain; on a smaller screen it is the tall mountain, with the card beside or underneath it.
 
 const ACCENT = "#8b5cf6";
 const GOLD = "#FFC627";
 /** Set to true to bring back the "finish the earlier stops first" locks. While it is false, every stop, module, game and story level is open. */
 const LOCK_STOPS = false;
-/** The height of the site header, so the wide picture can fill what is left of the screen. */
+/** The height of the site header, and of the page padding plus the title above the picture, so the framed picture can fit what is left of the screen. */
 const HEADER_PX = 68;
-/** On a wide screen the stop's card has a column of its own down the right-hand side, so it can never cover a stop. */
+const TITLE_BLOCK_PX = 140;
+/** On a wide screen the stop's card has a section of its own beside the picture (not on it), so it can never cover a stop. */
 const CARD_WIDTH = 360;
-const CARD_COLUMN = CARD_WIDTH + 40;
 /** Space kept clear on each side of the mountain's stops (and their labels), in pixels, so none of them touches the edge of the screen. */
 const SIDE_MARGIN = 150;
 
@@ -108,9 +109,9 @@ function Legend({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** True once the screen is wide enough for the full-page mountain. */
+/** True once the screen is wide enough for the framed mountain with the card beside it. */
 function useWide() {
-  const query = "(min-width: 940px)";
+  const query = "(min-width: 1100px)";
   const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
   useEffect(() => {
     const mq = window.matchMedia(query);
@@ -278,49 +279,57 @@ export function JourneyMap() {
     </section>
   );
 
-  // The wide picture is 16:9, sized to the screen between the header and the progress strip (never smaller than 560px tall); the stops share its coordinates.
-  const sceneHeight = `max(560px, calc(100vh - ${HEADER_PX}px - ${PROGRESS_STRIP_HEIGHT}))`;
+  // The wide picture sits in a framed box in the middle of the page, like the content of the other pages. The frame is as tall as the screen
+  // allows between the title and the progress strip (never under 560px, never over 700px); the picture inside it is 16:9 and the stops share its coordinates.
+  const sceneHeight = `max(560px, min(700px, calc(100vh - ${HEADER_PX}px - ${TITLE_BLOCK_PX}px - ${PROGRESS_STRIP_HEIGHT})))`;
+
+  // The page title is outside the picture, in the same place and style as the titles of the Learning Lab and Games pages.
+  const title = (
+    <div className="mb-6">
+      <h1 className="text-4xl font-bold" style={{ color: colors.textPrimary }}>
+        Journey Map
+      </h1>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: wide ? "#1b1245" : colors.background }}>
+    <div className="min-h-screen" style={{ backgroundColor: colors.background }}>
       <Header />
 
       {wide ? (
-        <main className="relative w-full overflow-hidden" style={{ height: sceneHeight }}>
-          {/* The mountain is centred in the space to the left of the side column. It is as large as fits that space (leaving a margin so
-              no stop or label touches the edge) and the full height of the screen, and it sits at the bottom. The sky, hills and lake carry
-              on past its edges, behind the side column. 47.66% = where the middle of the stops (x 610 of 1280) sits across the picture. */}
-          <div className="absolute inset-y-0 left-0" style={{ right: CARD_COLUMN }}>
-            <div
-              className="absolute bottom-0"
-              style={{
-                left: "50%",
-                width: `min(calc(${sceneHeight} * 16 / 9), calc((100% - ${SIDE_MARGIN}px) * 2))`,
-                aspectRatio: "16 / 9",
-                transform: "translateX(-47.66%)",
-              }}
-            >
-              <PathScene />
-              {markers(PATH_NODES, PATH_W, PATH_H, true, (x) => x >= 740)}
+        <main className="max-w-6xl mx-auto px-4 py-8">
+          {title}
+          <div className="flex items-start gap-6">
+            {/* Section 1, the picture: a framed box of its own. The mountain is centred in it, as large as fits (leaving a margin so no stop or label
+                touches the edge) and the full height of the box, and it sits at the bottom. The sky, hills and lake carry on past its edges.
+                47.66% = where the middle of the stops (x 610 of 1280) sits across the picture. */}
+            <div className="relative flex-1 min-w-0 overflow-hidden rounded-2xl" style={{ height: sceneHeight, backgroundColor: "#1b1245", border: `1px solid ${colors.cardBorder}` }}>
+              <div
+                className="absolute bottom-0"
+                style={{
+                  left: "50%",
+                  width: `min(calc(${sceneHeight} * 16 / 9), calc((100% - ${SIDE_MARGIN}px) * 2))`,
+                  aspectRatio: "16 / 9",
+                  transform: "translateX(-47.66%)",
+                }}
+              >
+                <PathScene />
+                {markers(PATH_NODES, PATH_W, PATH_H, true, (x) => x >= 740)}
+              </div>
             </div>
-          </div>
 
-          {/* The side column: the title, then the stop's card (it scrolls if it is long), then the key. */}
-          <div className="absolute right-6 top-6 bottom-6 flex flex-col gap-4" style={{ width: CARD_WIDTH }}>
-            <h1 className="text-3xl font-bold flex-none" style={{ color: "#ffffff", textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>
-              Journey Map
-            </h1>
-            <div className="min-h-0 overflow-y-auto">{card}</div>
-            <div className="mt-auto flex-none rounded-xl px-4 py-3" style={{ background: "rgba(13,5,25,0.72)", border: "1px solid rgba(255,255,255,0.18)" }}>
-              <Legend />
+            {/* Section 2, the content, beside the picture and not on it: the stop's card (it scrolls if it is long), then the key. */}
+            <div className="flex-none flex flex-col gap-4" style={{ width: CARD_WIDTH, height: sceneHeight }}>
+              <div className="min-h-0 overflow-y-auto">{card}</div>
+              <div className="mt-auto flex-none rounded-xl px-4 py-3" style={{ background: "rgba(13,5,25,0.72)", border: "1px solid rgba(255,255,255,0.18)" }}>
+                <Legend />
+              </div>
             </div>
           </div>
         </main>
       ) : (
-        <main className="max-w-5xl mx-auto px-4 py-10">
-          <h1 className="text-3xl font-bold mb-8 text-center" style={{ color: colors.textPrimary }}>
-            Journey Map
-          </h1>
+        <main className="max-w-6xl mx-auto px-4 py-8">
+          {title}
           <div className="grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] gap-6 items-start justify-center">
             <div>
               <ArgoniaMountain>{markers(TALL_NODES, 360, 640, false, (x) => x > 180)}</ArgoniaMountain>

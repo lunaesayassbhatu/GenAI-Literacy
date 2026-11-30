@@ -2327,10 +2327,12 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
     const box = textBoxRef.current;
     const text = box?.querySelector("p");
     if (!box || !text) return;
-    let size = 18;
+    // Sizes follow the page's base font size (it grows on large screens), so 18px here means "text-lg" at 16px.
+    const scale = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+    let size = 18 * scale;
     text.style.fontSize = `${size}px`;
-    while (box.scrollHeight > box.clientHeight + 1 && size > 13) {
-      size -= 1;
+    while (box.scrollHeight > box.clientHeight + 1 && size > 13 * scale) {
+      size -= scale;
       text.style.fontSize = `${size}px`;
     }
   }, []);
@@ -2426,7 +2428,7 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
         <AnimatePresence mode="wait">
           <div
             key={msgIndex}
-            className={`flex items-center gap-4 ${isLongMessage ? "h-[clamp(300px,48vh,440px)]" : "h-[clamp(240px,36vh,330px)] flex-shrink-0"}`}
+            className={`flex items-center gap-4 ${isLongMessage ? "h-[clamp(18.75rem,48vh,27.5rem)]" : "h-[clamp(15rem,36vh,20.625rem)] flex-shrink-0"}`}
           >
 
             {/* Wave, drawn as the animal the learner picked */}
@@ -2532,7 +2534,7 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
 
         {/* Lower half: same size as the stack above so the frame stays centred; the dots and
             Back/Continue sit right under the frame instead of at the bottom of the screen */}
-        <div className="flex-1 min-h-[72px] flex flex-col">
+        <div className="flex-1 min-h-[4.5rem] flex flex-col">
         {/* Progress dots + back/advance buttons — aligned with bubble column */}
         <div className="flex-shrink-0 flex items-center justify-between pt-3">
           <div className="flex gap-2 items-center" style={{ marginLeft: 'calc(7rem + 1rem)' }}>

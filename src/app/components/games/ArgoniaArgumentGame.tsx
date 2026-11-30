@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { ARGUMENT as A, KING_ART, QUEEN_ART, SCENES, type SceneId, type Speaker } from "../../data/argoniaArgument";
 import { STUDY_OBJECTS } from "../../data/argoniaStudyScene";
+import { CITY_WELCOME } from "../../data/argoniaCityData";
 import { saveInvestigationDone } from "../../data/argoniaInvestigations";
 import { getUserData } from "../../utils/userData";
 import { ACCENT, GOLD, Shell } from "./ArgoniaShared";
@@ -10,6 +11,7 @@ import { ACCENT, GOLD, Shell } from "./ArgoniaShared";
 // The Argument: a story scene made of pictures with speech bubbles and captions that pop up on top of them, one click at a time.
 // It runs from the king first using the codex, through its notes going out to the city, to the quarrel and the night he vanished.
 // No questions and no XP: the player watches, then goes on to Level 1. All the words live in data/argoniaArgument.ts.
+// Its first page is the welcome to Argonia (the same picture and words as the city's first screen), then the scene starts.
 
 const SPEAKER: Record<Speaker, { name: string; emoji: string; side: "left" | "right" }> = {
   queen: { name: "The Queen", emoji: "👑", side: "right" },
@@ -17,10 +19,10 @@ const SPEAKER: Record<Speaker, { name: string; emoji: string; side: "left" | "ri
   codex: { name: "The Codex", emoji: "📜", side: "right" },
 };
 
-/** How each wide shot of the Argonia painting is framed, and how far it slowly zooms. */
+/** How each wide shot of the Argonia painting is framed, and how far it slowly zooms: the palace on its hill (top right) and the town below it (lower left). */
 const FRAMING: Partial<Record<SceneId, { origin: string; position: string; from: number; to: number }>> = {
-  palace: { origin: "18% 10%", position: "50% 20%", from: 1.5, to: 1.66 },
-  city: { origin: "78% 94%", position: "50% 100%", from: 1.55, to: 1.72 },
+  palace: { origin: "68% 6%", position: "50% 50%", from: 1.4, to: 1.6 },
+  city: { origin: "30% 80%", position: "50% 50%", from: 1.4, to: 1.6 },
 };
 
 /** Where the glowing notes settle over the market square, as a percentage of the picture. */
@@ -83,6 +85,7 @@ function Backdrop({ scene }: { scene: SceneId }) {
 }
 
 export function ArgoniaArgumentGame() {
+  const [welcomed, setWelcomed] = useState(false);
   const [idx, setIdx] = useState(0);
   const [finished, setFinished] = useState(false);
 
@@ -109,12 +112,35 @@ export function ArgoniaArgumentGame() {
   // The arrow keys move through the scene; Enter and Space already press the focused button.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!welcomed) return; // nothing moves on behind the welcome page
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") back();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // The first page: a view of the kingdom and a short welcome, before the scene begins.
+  if (!welcomed) {
+    const w = CITY_WELCOME;
+    return (
+      <Shell title={A.title} subtitle={`Module ${A.moduleNumber} · ${A.module}`} wave="" showWave={false}>
+        <div className="pb-24 max-w-4xl mx-auto" style={{ animation: "argWelcome 0.5s ease both" }}>
+          <div className="relative w-full overflow-hidden rounded-2xl shadow-2xl" style={{ aspectRatio: "16 / 9", border: `2px solid ${GOLD}`, backgroundColor: "#1b0f2e" }}>
+            <img src={w.image} alt={w.alt} className="absolute inset-0 w-full h-full select-none" style={{ objectFit: "cover" }} draggable={false} />
+          </div>
+          <div className="mt-5 rounded-3xl p-6 shadow-2xl text-center" style={{ backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(139,92,246,0.35)" }}>
+            <h2 className="text-2xl font-bold mb-3" style={{ color: GOLD }}>{w.title}</h2>
+            <p className="max-w-2xl mx-auto mb-5" style={{ color: "rgba(255,255,255,0.88)", fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.6 }}>{w.text}</p>
+            <button onClick={() => setWelcomed(true)} className="px-8 py-3 rounded-xl font-bold hover:scale-105 transition-transform" style={{ backgroundColor: GOLD, color: "#0D0508" }}>
+              Begin the story
+            </button>
+          </div>
+        </div>
+        <style>{`@keyframes argWelcome { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }`}</style>
+      </Shell>
+    );
+  }
 
   const kingGone = beat.king === "gone";
   const leaving = beat.king === "leaving";

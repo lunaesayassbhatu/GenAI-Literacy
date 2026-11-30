@@ -7,7 +7,7 @@
 // Where the words come from: the queen's account in the team's Argonia document (Level 1) and the captions and bubbles in the
 // story video. Lines marked DRAFT were written for this scene and need the team's review.
 
-import worldPicture from "../assets/argonia-world.jpg";
+import argoniaPicture from "../assets/argonia-opening.webp";
 import { STUDY_BG } from "./argoniaStudyScene";
 import queenCalm from "../assets/argonia-cast/queen.webp";
 import queenSad from "../assets/argonia-cast/queen-sad.webp";
@@ -55,8 +55,8 @@ export const KING_ART: Record<Exclude<KingPose, "gone">, string> = {
 export const QUEEN_ART: Record<Exclude<QueenPose, "gone">, string> = { calm: queenCalm, sad: queenSad };
 
 export const SCENES: Record<SceneId, { image: string; alt: string }> = {
-  palace: { image: worldPicture, alt: "The palace high above the town, with its balcony and clock tower" },
-  city: { image: worldPicture, alt: "The market square below the castle gate, with stalls, a mill and townspeople" },
+  palace: { image: argoniaPicture, alt: "The palace on its hill above the town, with a winding road down to the houses" },
+  city: { image: argoniaPicture, alt: "The town below the palace: houses, a market stall, a stone bridge and townspeople" },
   study: { image: STUDY_BG, alt: "The king's study: a large desk, a maroon chair and tall windows" },
 };
 

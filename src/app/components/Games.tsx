@@ -5,10 +5,8 @@ import { useTheme } from "../utils/themeContext";
 import { getHighScore } from "../utils/userData";
 import { motion } from "motion/react";
 import { Gamepad2, Puzzle, Brain, Target, Zap, Wand2, Trophy, Scale, EyeOff, Leaf } from "lucide-react";
-import { CITY_SPOTS, CITY_WELCOME, loadCityProgress } from "../data/argoniaCityData";
-import { WORKSHOP, LAB, loadInvestigationProgress } from "../data/argoniaInvestigations";
-import { STUDY } from "../data/argoniaStudy";
-import { PROLOGUE } from "../data/argoniaPrologue";
+import { CITY_WELCOME } from "../data/argoniaCityData";
+import { loadInvestigationProgress } from "../data/argoniaInvestigations";
 import { ARGUMENT } from "../data/argoniaArgument";
 
 export interface GameOption {
@@ -151,55 +149,20 @@ const SHOWCASE_GAMES: ShowcaseOption[] = [
   },
 ];
 
-function CityFeature() {
-  const found = loadCityProgress().found.length;
-  const total = CITY_SPOTS.length;
-  return (
-    <Link
-      to="/games/argonia/city"
-      className="block mb-10 rounded-3xl p-5 md:p-6 transition-transform hover:scale-[1.01] shadow-xl"
-      style={{ background: "linear-gradient(135deg, #1b2a5e 0%, #3a2a86 55%, #8c3a5a 100%)", border: "2px solid #8b5cf6" }}
-    >
-      <div className="flex flex-col md:flex-row md:items-center gap-4">
-        <img
-          src={CITY_WELCOME.image}
-          alt="The kingdom of Argonia, a castle on a hill above a village"
-          className="w-full md:w-40 h-28 md:h-24 rounded-2xl object-cover flex-shrink-0"
-          style={{ border: "2px solid rgba(255,198,39,0.6)" }}
-        />
-        <div className="flex-1">
-          <div className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: "#FFC627" }}>Click to explore · New</div>
-          <h3 className="text-xl md:text-2xl font-bold mb-1" style={{ color: "#ffffff" }}>Argonia: The Vanishing King</h3>
-          <p className="text-sm" style={{ color: "rgba(255,255,255,0.8)" }}>
-            One picture of the whole city. Click its buildings, people and objects to find stories, clues and quick questions.
-          </p>
-          <span className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.7)" }}>{found} of {total} found</span>
-        </div>
-        <div className="px-6 py-3 rounded-xl font-bold flex-shrink-0 text-center" style={{ backgroundColor: "#FFC627", color: "#0D0508" }}>
-          {found === 0 ? "Start exploring" : "Keep exploring"}
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-/** Three scripted text investigations from the Argonia document. No AI is called, so every player sees the same story. */
+/** The Argonia story, as one card. It is scripted: no AI is called, so every player sees the same story. */
 function InvestigationFeature() {
   const done = loadInvestigationProgress();
-  const cards = [
-    { game: PROLOGUE, to: "/games/argonia/prologue", emoji: "🏰", kind: "Explore the kingdom" },
-    { game: ARGUMENT, to: "/games/argonia/argument", emoji: "💬", kind: "Watch the story" },
-    { game: STUDY, to: "/games/argonia/study", emoji: "👑", kind: "Search the study" },
-    { game: WORKSHOP, to: "/games/argonia/workshop", emoji: "🛠️", kind: "Spot the difference" },
-    { game: LAB, to: "/games/argonia/lab", emoji: "📚", kind: "Feed the codex" },
+  const cards: Array<{ game: { id: string; title: string; teaser: string; moduleNumber: number }; to: string; emoji: string; kind: string; image?: string; title?: string }> = [
+    // The Argument's card shows the painting of Argonia and goes by the story's own name.
+    { game: ARGUMENT, to: "/games/argonia/argument", emoji: "💬", kind: "Watch the story", image: CITY_WELCOME.image, title: "The Vanishing King" },
   ];
   return (
     <div className="mb-10">
       <div className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: "#FFC627" }}>
-        Argonia story levels · Explore on your own · Scripted, no AI
+        Argonia · A scripted story, no AI
       </div>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map(({ game, to, emoji, kind }) => {
+      <div className="grid md:grid-cols-2 gap-6">
+        {cards.map(({ game, to, emoji, kind, image, title }) => {
           const finished = done.includes(game.id);
           return (
             <Link
@@ -208,13 +171,16 @@ function InvestigationFeature() {
               className="block rounded-3xl p-5 transition-transform hover:scale-[1.01] shadow-xl"
               style={{ background: "linear-gradient(135deg, #1b2a5e 0%, #3a2a86 55%, #7a1736 100%)", border: "2px solid #8b5cf6" }}
             >
+              {image && (
+                <img src={image} alt={CITY_WELCOME.alt} className="w-full h-32 rounded-2xl object-cover mb-4" style={{ border: "2px solid rgba(255,198,39,0.6)" }} />
+              )}
               <div className="flex items-start gap-4">
-                <div className="text-4xl">{emoji}</div>
+                {!image && <div className="text-4xl">{emoji}</div>}
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: "#FFC627" }}>
                     {kind} · Module {game.moduleNumber}
                   </div>
-                  <h3 className="text-xl font-bold mb-1" style={{ color: "#ffffff" }}>Argonia: {game.title}</h3>
+                  <h3 className="text-xl font-bold mb-1" style={{ color: "#ffffff" }}>Argonia: {title ?? game.title}</h3>
                   <p className="text-sm mb-3" style={{ color: "rgba(255,255,255,0.8)" }}>{game.teaser}</p>
                   <span className="inline-block px-4 py-2 rounded-xl text-sm font-bold" style={{ backgroundColor: "#FFC627", color: "#0D0508" }}>
                     {finished ? "Play again ✓" : kind === "Watch the story" ? "Watch the scene" : "Start exploring"}
@@ -248,7 +214,6 @@ export function Games() {
         </div>
 
         {/* Featured story quest */}
-        <CityFeature />
         <InvestigationFeature />
 
         <h2 className="text-xl font-semibold mb-4" style={{ color: colors.textPrimary }}>Practice games</h2>
