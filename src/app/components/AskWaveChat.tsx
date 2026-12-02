@@ -19,7 +19,7 @@ interface ChatMessage {
 
 const WELCOME_MESSAGE: ChatMessage = {
   role: "assistant",
-  content: "Hey there, I'm **Wave**! 🌊 So happy you stopped by!\n\nAsk me anything about generative AI:\n- ✨ how it works\n- 📝 writing great prompts\n- ⚖️ AI ethics & academic integrity\n\nWhat are you curious about?",
+  content: "**Wave** is our chatbot. It answers questions about GenAI and helps learners as they go through the resource.\n\nHey there, I'm **Wave**! 🌊 So happy you stopped by!\n\nAsk me anything about generative AI:\n- ✨ how it works\n- 📝 writing great prompts\n- ⚖️ AI ethics & academic integrity\n\nWhat are you curious about?",
 };
 
 // Tiny, safe markdown renderer (**bold**, *italic*, "- " bullets). It builds React
