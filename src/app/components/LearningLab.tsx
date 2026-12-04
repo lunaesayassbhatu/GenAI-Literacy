@@ -40,7 +40,7 @@ export function LearningLab() {
       <main className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2" style={{ color: colors.textPrimary }}>
+          <h1 className="text-3xl sm:text-4xl font-bold mb-2" style={{ color: colors.textPrimary }}>
             Learning Lab
           </h1>
           <p style={{ color: colors.textSecondary }}>
@@ -66,7 +66,7 @@ export function LearningLab() {
                 key={module.id}
                 whileHover={!module.locked ? { scale: 1.01 } : {}}
                 onClick={() => !module.locked && navigate(`/module/${module.id}`)}
-                className="rounded-xl shadow-lg p-6 transition-all cursor-pointer relative"
+                className="rounded-xl shadow-lg p-4 sm:p-6 transition-all cursor-pointer relative"
                 style={{
                   backgroundColor: colors.cardBackground,
                   border: `1px solid ${colors.cardBorder}`,
@@ -74,7 +74,7 @@ export function LearningLab() {
                   cursor: module.locked ? 'not-allowed' : 'pointer'
                 }}
               >
-                <div className="flex items-start gap-6">
+                <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
                   {/* Icon */}
                   <div
                     className="w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -90,8 +90,8 @@ export function LearningLab() {
                   </div>
 
                   {/* Content */}
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between gap-4 mb-3">
+                  <div className="flex-1 min-w-0 w-full">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 mb-3">
                       <div>
                         <span
                           className="text-xs font-bold uppercase tracking-wider"
@@ -99,14 +99,14 @@ export function LearningLab() {
                         >
                           Module {module.number}
                         </span>
-                        <h3 className="text-2xl font-semibold mb-2" style={{ color: colors.textPrimary }}>
+                        <h3 className="text-xl sm:text-2xl font-semibold mb-2" style={{ color: colors.textPrimary }}>
                           {module.name}
                         </h3>
                         <p style={{ color: colors.textSecondary }}>
                           {module.description}
                         </p>
                       </div>
-                      <div className="flex items-center gap-3 flex-shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:flex-shrink-0">
                         {!module.locked && (
                           <>
                             {(isInProgress || isCompleted) && (
@@ -188,7 +188,7 @@ export function LearningLab() {
                     </div>
 
                     {/* Stats */}
-                    <div className="flex items-center gap-6 mb-4">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
                       <div className="flex items-center gap-2" style={{ color: colors.accentGold }}>
                         <Zap size={18} />
                         <span className="font-semibold">
@@ -228,7 +228,7 @@ export function LearningLab() {
                         <p className="text-sm mb-2 font-semibold" style={{ color: colors.textSecondary }}>
                           LESSONS:
                         </p>
-                        <div className="grid md:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           {module.lessons.map((lesson, lessonIdx) => {
                             const done = lessonIdx < completedLessons;
                             return (
@@ -238,14 +238,14 @@ export function LearningLab() {
                                 style={{ color: done ? colors.accentTeal : colors.textSecondary }}
                               >
                                 {done ? (
-                                  <CheckCircle2 size={16} />
+                                  <CheckCircle2 size={16} className="flex-shrink-0" />
                                 ) : (
                                   <div
-                                    className="w-4 h-4 rounded-full"
+                                    className="w-4 h-4 rounded-full flex-shrink-0"
                                     style={{ border: `2px solid ${colors.textSecondary}` }}
                                   />
                                 )}
-                                <span>{lesson.title}</span>
+                                <span className="min-w-0">{lesson.title}</span>
                               </div>
                             );
                           })}
@@ -307,7 +307,7 @@ export function LearningLab() {
       {/* Player's chosen character */}
       <Link
         to="/choose-character"
-        className="fixed top-24 right-6 z-40 block hover:opacity-80 transition-opacity"
+        className="fixed top-24 right-6 z-40 hidden sm:block hover:opacity-80 transition-opacity"
         title="Change your character"
       >
         <PlayerAvatar size={64} />

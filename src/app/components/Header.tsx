@@ -29,7 +29,7 @@ export function Header() {
       }}
     >
       <div className="max-w-7xl mx-auto px-4 py-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-y-2">
           {/* Logo and Brand */}
           <Link to="/home" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <div>
@@ -39,10 +39,10 @@ export function Header() {
           </Link>
 
           {/* Navigation */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 w-full sm:w-auto">
             <Link
               to="/home"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors hover:opacity-80"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-colors hover:opacity-80"
               style={
                 isActive('/home')
                   ? { backgroundColor: colors.accentMaroon, color: theme === 'dark' ? '#F0E0E4' : '#FFFFFF' }
@@ -55,7 +55,7 @@ export function Header() {
 
             <Link
               to="/map"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors hover:opacity-80"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-colors hover:opacity-80"
               style={
                 isActive('/map')
                   ? { backgroundColor: colors.accentMaroon, color: theme === 'dark' ? '#F0E0E4' : '#FFFFFF' }
@@ -68,7 +68,7 @@ export function Header() {
 
             <Link
               to="/learning-lab"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors hover:opacity-80"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-colors hover:opacity-80"
               style={
                 isActive('/learning-lab')
                   ? { backgroundColor: colors.accentMaroon, color: theme === 'dark' ? '#F0E0E4' : '#FFFFFF' }
@@ -81,7 +81,7 @@ export function Header() {
 
             <Link
               to="/games"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors hover:opacity-80"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-colors hover:opacity-80"
               style={
                 isActive('/games')
                   ? { backgroundColor: colors.accentMaroon, color: theme === 'dark' ? '#F0E0E4' : '#FFFFFF' }
@@ -94,7 +94,7 @@ export function Header() {
 
             <Link
               to="/profile"
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors hover:opacity-80"
+              className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-colors hover:opacity-80"
               style={
                 isActive('/profile')
                   ? { backgroundColor: colors.accentMaroon, color: theme === 'dark' ? '#F0E0E4' : '#FFFFFF' }

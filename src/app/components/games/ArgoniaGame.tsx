@@ -655,7 +655,7 @@ export function ArgoniaGame() {
         @keyframes argPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
       `}</style>
 
-      <Link to="/choose-character" className="fixed top-24 right-6 z-40 block hover:opacity-80 transition-opacity" title="Change your character">
+      <Link to="/choose-character" className="fixed top-24 right-6 z-40 hidden sm:block hover:opacity-80 transition-opacity" title="Change your character">
         <PlayerAvatar size={64} />
       </Link>
 

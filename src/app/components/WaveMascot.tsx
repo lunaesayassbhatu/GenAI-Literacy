@@ -127,7 +127,7 @@ export function WaveMascot({
   return (
     // The wrapper lets clicks pass through, so the empty space around Wave never blocks the Next button or the page.
     // Only the bubble, Wave and the chat button catch clicks.
-    <div className="fixed bottom-12 right-6 z-50 flex flex-col items-end gap-3 pointer-events-none">
+    <div className="fixed bottom-28 right-3 sm:bottom-12 sm:right-6 z-50 flex flex-col items-end gap-3 pointer-events-none">
       {/* Speech Bubble */}
       <AnimatePresence mode="wait">
         {isBubbleOpen ? (
@@ -137,7 +137,7 @@ export function WaveMascot({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
-            className="max-w-xs px-4 py-3 rounded-2xl shadow-lg relative pointer-events-auto"
+            className="max-w-[calc(100vw-1.5rem)] sm:max-w-xs px-4 py-3 rounded-2xl shadow-lg relative pointer-events-auto"
             style={{
               backgroundColor: colors.cardBackground,
               border: `2px solid ${getBorderColor()}`,

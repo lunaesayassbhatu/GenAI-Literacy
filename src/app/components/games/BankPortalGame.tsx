@@ -504,7 +504,7 @@ export function BankPortalGame() {
 
       <Link
         to="/choose-character"
-        className="fixed top-24 right-6 z-40 block hover:opacity-80 transition-opacity"
+        className="fixed top-24 right-6 z-40 hidden sm:block hover:opacity-80 transition-opacity"
         title="Change your character"
       >
         <PlayerAvatar size={64} />

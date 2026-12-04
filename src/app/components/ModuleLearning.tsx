@@ -490,35 +490,36 @@ function ModuleLearningInner() {
     >
       {/* Module Nav Bar */}
       <nav
-        className="sticky top-0 z-40 px-6 py-4 border-b"
+        className="sticky top-0 z-40 px-3 sm:px-6 py-3 sm:py-4 border-b"
         style={{
           backgroundColor: colors.background,
           borderColor: 'rgba(255,198,39,0.13)'
         }}
       >
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-6">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 sm:gap-6">
           {/* Back Button */}
           <button
             onClick={() => navigate("/learning-lab")}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border transition-all hover:border-opacity-100"
+            aria-label="Back to Learning Lab"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg border transition-all hover:border-opacity-100 flex-shrink-0"
             style={{
               color: colors.textSecondary,
               borderColor: 'rgba(122,90,98,0.5)'
             }}
           >
             <ArrowLeft size={18} />
-            <span className="text-sm font-medium">Dashboard</span>
+            <span className="text-sm font-medium hidden sm:inline">Dashboard</span>
           </button>
 
           {/* Module Info & Progress */}
-          <div className="flex-1 flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-medium" style={{ color: colors.textPrimary }}>
+          <div className="flex-1 min-w-0 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <span className="text-sm font-medium truncate" style={{ color: colors.textPrimary }}>
                   {module.name}
                 </span>
-                <span style={{ color: colors.textSecondary }}>·</span>
-                <span className="text-sm" style={{ color: isReviewMode ? colors.accentTeal : colors.textSecondary }}>
+                <span className="hidden sm:inline" style={{ color: colors.textSecondary }}>·</span>
+                <span className="text-sm hidden sm:inline" style={{ color: isReviewMode ? colors.accentTeal : colors.textSecondary }}>
                   {isReviewMode
                     ? "Review"
                     : currentStep.type !== "intro" && currentStep.type !== "completion"
@@ -526,7 +527,7 @@ function ModuleLearningInner() {
                       : currentStep.type === "intro" ? "Introduction" : "Complete"}
                 </span>
               </div>
-              <span className="text-sm font-mono" style={{ color: colors.textSecondary }}>
+              <span className="text-sm font-mono flex-shrink-0" style={{ color: colors.textSecondary }}>
                 {isReviewMode
                   ? `${reviewContent.length} item${reviewContent.length !== 1 ? "s" : ""}`
                   : `${currentStepIndex + 1} / ${totalSteps}`}
@@ -551,7 +552,7 @@ function ModuleLearningInner() {
 
           {/* XP Display */}
           <div
-            className="flex items-center gap-2 px-4 py-2 rounded-lg"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg flex-shrink-0"
             style={{
               backgroundColor: 'rgba(255,198,39,0.1)',
               border: '1px solid rgba(255,198,39,0.3)'
@@ -567,7 +568,7 @@ function ModuleLearningInner() {
 
       {/* Main Content */}
       <main
-        className={`max-w-4xl w-full mx-auto px-6 ${fitToScreen ? "flex-1 min-h-0 py-4" : "py-12"}`}
+        className={`max-w-4xl w-full mx-auto px-4 sm:px-6 ${fitToScreen ? "flex-1 min-h-0 py-4" : "py-12"}`}
         style={{
           paddingBottom:
             !isReviewMode &&
@@ -735,10 +736,10 @@ function ModuleLearningInner() {
         currentStep.type !== "wave-talk" && (
         <div
           // Below ~1220px wide the page buttons stop short of the right edge, so Wave and the chat button never sit on top of Next.
-          className="fixed bottom-10 left-0 right-0 z-30 border-t pr-40 min-[1220px]:pr-0"
+          className="fixed bottom-10 left-0 right-0 z-30 border-t pr-0 sm:pr-40 min-[1220px]:pr-0"
           style={{ backgroundColor: colors.background, borderColor: colors.cardBorder }}
         >
-          <div className="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
             {currentStepIndex > 0 ? (
               <button
                 onClick={handleBack}
@@ -801,7 +802,7 @@ function ModuleLearningInner() {
       {/* Player's chosen character — accompanies the learner through every step */}
       <Link
         to="/choose-character"
-        className="fixed top-24 right-6 z-40 block hover:opacity-80 transition-opacity"
+        className="fixed top-24 right-6 z-40 hidden sm:block hover:opacity-80 transition-opacity"
         title="Change your character"
       >
         <PlayerAvatar size={64} />
@@ -2536,8 +2537,8 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
             Back/Continue sit right under the frame instead of at the bottom of the screen */}
         <div className="flex-1 min-h-[4.5rem] flex flex-col">
         {/* Progress dots + back/advance buttons — aligned with bubble column */}
-        <div className="flex-shrink-0 flex items-center justify-between pt-3">
-          <div className="flex gap-2 items-center" style={{ marginLeft: 'calc(7rem + 1rem)' }}>
+        <div className="flex-shrink-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-3 pt-3">
+          <div className="flex gap-2 items-center sm:ml-[calc(7rem+1rem)]">
             {messages.map((_, idx) => (
               <motion.button
                 key={idx}
@@ -2554,7 +2555,7 @@ export function WaveTalkStep({ data, colors, onNext, onBackStep }: { data: any; 
               />
             ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 ml-auto">
             {(msgIndex > 0 || onBackStep) && (
               <button
                 onClick={goBack}

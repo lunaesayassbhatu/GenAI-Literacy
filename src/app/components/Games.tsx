@@ -161,7 +161,7 @@ function InvestigationFeature() {
       <div className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: "#FFC627" }}>
         Argonia · A scripted story, no AI
       </div>
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {cards.map(({ game, to, emoji, kind, image, title }) => {
           const finished = done.includes(game.id);
           return (
@@ -219,7 +219,7 @@ export function Games() {
         <h2 className="text-xl font-semibold mb-4" style={{ color: colors.textPrimary }}>Practice games</h2>
 
         {/* Games Grid */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {GAME_OPTIONS.map((game, idx) => (
             <motion.div
               key={game.id}
@@ -231,22 +231,22 @@ export function Games() {
               {game.available ? (
                 <Link
                   to={game.path}
-                  className="block rounded-xl shadow-lg p-8 transition-all hover:shadow-2xl"
+                  className="block rounded-xl shadow-lg p-5 sm:p-8 transition-all hover:shadow-2xl"
                   style={{
                     backgroundColor: colors.cardBackground,
                     border: `2px solid ${game.color}`,
                   }}
                 >
-                  <div className="flex items-start gap-6">
+                  <div className="flex items-start gap-4 sm:gap-6">
                     <div
-                      className="w-20 h-20 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ backgroundColor: `${game.color}20`, color: game.color }}
                     >
                       {game.icon}
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between gap-4 mb-3">
-                        <h3 className="text-2xl font-semibold" style={{ color: colors.textPrimary }}>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-3">
+                        <h3 className="text-xl sm:text-2xl font-semibold" style={{ color: colors.textPrimary }}>
                           {game.name}
                         </h3>
                         <span
@@ -285,22 +285,22 @@ export function Games() {
                 </Link>
               ) : (
                 <div
-                  className="rounded-xl shadow-lg p-8 opacity-50"
+                  className="rounded-xl shadow-lg p-5 sm:p-8 opacity-50"
                   style={{
                     backgroundColor: colors.cardBackground,
                     border: `1px solid ${colors.cardBorder}`,
                   }}
                 >
-                  <div className="flex items-start gap-6">
+                  <div className="flex items-start gap-4 sm:gap-6">
                     <div
-                      className="w-20 h-20 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ backgroundColor: "rgba(122,90,98,0.2)", color: colors.textSecondary }}
                     >
                       {game.icon}
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between gap-4 mb-3">
-                        <h3 className="text-2xl font-semibold" style={{ color: colors.textPrimary }}>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-3">
+                        <h3 className="text-xl sm:text-2xl font-semibold" style={{ color: colors.textPrimary }}>
                           {game.name}
                         </h3>
                         <span
@@ -341,7 +341,7 @@ export function Games() {
           <p className="text-sm mb-4" style={{ color: colors.textSecondary }}>
             Early demos exploring possible game worlds — not final, no world has been chosen yet.
           </p>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {SHOWCASE_GAMES.map((game, idx) => (
               <motion.div
                 key={game.id}
@@ -358,7 +358,7 @@ export function Games() {
                     border: `2px dashed ${game.color}`,
                   }}
                 >
-                  <div className="flex items-start justify-between gap-4 mb-2">
+                  <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-2">
                     <h3 className="text-xl font-semibold" style={{ color: colors.textPrimary }}>
                       {game.name}
                     </h3>
