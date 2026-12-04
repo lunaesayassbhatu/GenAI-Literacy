@@ -28,7 +28,7 @@ const GOLD = "#FFC627";
 const LOCK_STOPS = false;
 /** The height of the site header, and of the page padding plus the title above the picture, so the framed picture can fit what is left of the screen. */
 const HEADER_PX = 68;
-const TITLE_BLOCK_PX = 140;
+const TITLE_BLOCK_PX = 172;
 /** On a wide screen the stop's card has a section of its own beside the picture (not on it), so it can never cover a stop. */
 const CARD_WIDTH = 360;
 /** Space kept clear on each side of the mountain's stops (and their labels), in pixels, so none of them touches the edge of the screen. */
@@ -286,9 +286,10 @@ export function JourneyMap() {
   // The page title is outside the picture, in the same place and style as the titles of the Learning Lab and Games pages.
   const title = (
     <div className="mb-6">
-      <h1 className="text-4xl font-bold" style={{ color: colors.textPrimary }}>
+      <h1 className="text-4xl font-bold mb-2" style={{ color: colors.textPrimary }}>
         Journey Map
       </h1>
+      <p style={{ color: colors.textSecondary }}>Your learner path</p>
     </div>
   );
 
